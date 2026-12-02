@@ -1,0 +1,276 @@
+# Histoire CM2
+
+Application web d'entraînement en histoire pour le CM2. C'est la jumelle de « Orthographe CM2 », « Étude de la langue CM2 » et « Lecture-compréhension CM2 » : même architecture, mêmes modes, même charte. Seuls le logo et la couleur changent : bleu marine **#1f3f75** en couleur principale, bleu pastel **#a9cbee** en accent (décor uniquement). Elle suit la progression d'histoire de la classe (notions 00 à 07), les mémos, les cartes « savoir-faire » en 4 étapes, la méthode DANSS, les documents en grand, le manuel de la classe et les QCM Wooflah.
+
+**État : étape 3 validée, les 8 notions sont prêtes** (leçon illustrée, « J’écris », loupe) : **00** 1789, une année sans pareille · **01** La Première République et Napoléon · **02** La révolution industrielle · **03** La Belle Époque et Jules Ferry · **04** L’Europe coloniale · **05** La Première Guerre mondiale · **06** La crise des années 30 et la montée des dictatures · **07** La Seconde Guerre mondiale et la construction européenne.
+
+- **Apprendre** : choix d'une ou plusieurs notions → *Je retiens* (frise illustrée, leçon avec les vignettes des documents, portraits des personnages, « Le savais-tu ? », documents de la leçon, « ce qui change ») → *Ma méthode* (les 4 cartes savoir-faire de la classe) → *Exemple guidé* (présenter un document avec DANSS) → *À toi de jouer* (5 exercices, coup de pouce, 2 essais, correction en 4 étapes, puis 1 tâche « J’écris »).
+- **Réviser** : les QCM Wooflah de la classe (20 par notion), « À retenir » après chaque réponse, bilan.
+- **S'entraîner** : séries adaptatives (≥ 80 % → niveau suivant, < 50 % → niveau précédent), réglage **Documents**, réglage **J’écris** (sans / avec, 1 tâche sur 5 / seulement des tâches d’écriture), chrono facultatif (jamais sur une tâche d’écriture), bilan avec les étoiles, « Refaire mes erreurs ».
+- **En classe (TNI)** : plein écran. Le **document s'affiche une seule fois, en grand**, et les questions des niveaux 1, 2 et 3 sont côte à côte en dessous, sur **le même document**. Réglage **Documents**. Mode « QCM de la leçon ». Mode **« J’écris (cahier) »** : le document et la consigne, puis la réponse type paragraphe par paragraphe (① ② ③) à chaque appui sur Espace. Minuteur (30 s à 3 min, ou sans limite), auto-réponse, son, lien de séance, récapitulatif imprimable.
+
+Application 100 % statique : pas de serveur, pas de compte, aucune donnée envoyée. La progression reste dans le navigateur (`localStorage`, clé `cm2-histoire-v1`, différente de celles des autres applications).
+
+## « J’écris » : passer à l’écrit
+
+Une tâche = un document (ou deux, ou aucun) + une consigne ciblée sur un savoir-faire des cartes de la classe : **1. J’identifie et je situe**, **2. Je décris et je raconte**, **3. Je justifie avec des faits**, **4. Je présente un document**. Pas de choix multiple :
+1. l’élève lit la consigne et l’objectif de son niveau ; il peut afficher la méthode et « des mots pour t’aider » (repris du manuel) ;
+2. il **écrit dans son cahier** ;
+3. il affiche la **réponse type en 3 paragraphes** : ① réponse minimum, ② réponse enrichie, ③ réponse experte. L’objectif dépend du niveau : ① au niveau 1, ① + ② au niveau 2, ① + ② + ③ au niveau 3 (les paragraphes au-delà sont marqués « pour aller plus loin ») ;
+4. il compare et se donne **1, 2 ou 3 étoiles** (★ un peu, ★★ l’essentiel, ★★★ presque tout). À partir de 2 étoiles, la tâche compte comme réussie ; le bilan liste les étoiles de chaque tâche.
+
+| Notion | Tâches | Situer | Raconter | Justifier | Présenter |
+|---|---|---|---|---|---|
+| 00 | 7 | 1 | 1 | 3 | 2 |
+| 01 | 8 | 1 | 2 | 3 | 2 |
+| 02 | 7 | 1 | 1 | 3 | 2 |
+| 03 | 7 | 1 | 1 | 3 | 2 |
+| 04 | 7 | 1 | 1 | 3 | 2 |
+
+Chaque tâche existe aux 3 niveaux (seul l’objectif change) : 108 tâches différentes (36 × 3).
+
+## Agrandir un document
+
+Partout (Apprendre, S'entraîner, En classe, leçon) : **à la souris**, une loupe ronde suit le pointeur sur le document (×2,5) ; **au clic ou au toucher** (TNI, tablette, téléphone), le document s'ouvre en grand sur tout l'écran avec sa légende : boutons − / ↺ / +, molette, pincement à deux doigts, glisser pour se déplacer, double-clic pour zoomer, ✕ ou Échap pour fermer. Au TNI : bouton 🔍 ou touche **Z**. Au clavier : Tab jusqu'à l'image, puis Entrée.
+
+## Deux réglages indépendants
+
+Le **niveau** (1, 2, 3) règle la difficulté de la question. Le réglage **Documents** règle le support.
+
+| Palier « Documents » | Ce qui est demandé |
+|---|---|
+| **Un document** | La réponse est dans la légende (nature, auteur, date, titre) ou dans le texte du document. |
+| **Un document à explorer** | Il faut observer l'image : détails, et « ce que montre le document / ce que je sais / ce que j'imagine ». |
+| **Deux documents croisés** | Relier, comparer, compléter un document par l'autre. |
+
+La frise, les dates, les personnages, le vocabulaire et « Je justifie » n'ont pas de document : ils sont proposés avec tous les réglages.
+
+### Grille des niveaux
+
+| Type | Niveau 1 | Niveau 2 | Niveau 3 |
+|---|---|---|---|
+| Frise | 3 événements à ordonner, dates affichées | 4 ou 5 événements, sans les dates | 5 événements de **toute la période étudiée** (notions mélangées) ; « entre … et … » ; « avant / après » |
+| Dates | date ↔ événement | — | — |
+| Personnages | — | personnage ↔ rôle (dans les deux sens) | — |
+| Conséquences | — | événement → ce qu'il change | ce qu'il change → quel événement |
+| Vocabulaire | mot → définition | définition → mot | — |
+| Identifier (DANSS) | nature, date, auteur, titre lus dans la légende | sujet, lieu, titre à interpréter | date de création ≠ date de l'événement ; « la légende ne le dit pas : je ne l'invente pas » |
+| Prélever | un détail bien visible, une phrase du texte | un détail à chercher ; un article à retrouver | relier deux informations ; expliquer |
+| Montre / sait / imagine | — | classer une phrase (3 choix) | trouver la seule phrase qui invente, ou la seule qui décrit le document |
+| Documents croisés | « lequel des deux… ? » | relier un détail de l'un à l'autre | comparer, conclure, dater l'un par rapport à l'autre |
+| Je justifie | — | choisir le fait qui répond | choisir la meilleure preuve parmi plusieurs |
+
+### Exercices différents (étapes 1 à 3)
+
+Niveau 1 / 2 / 3 :
+
+| Notion | Un document | À explorer | Croisés | Sans document | **Total** | QCM Réviser | Documents |
+|---|---|---|---|---|---|---|---|
+| 00 · 1789 | 14 / 8 / 8 | 4 / 34 / 13 | 2 / 3 / 5 | 32 / 38 / 24 | **52 / 83 / 50 (185)** | 20 | 7 |
+| 01 · République et Napoléon | 11 / 6 / 6 | 1 / 16 / 6 | 1 / 3 / 2 | 54 / 90 / 28 | **67 / 115 / 42 (224)** | 20 | 7 |
+| 02 · Révolution industrielle | 9 / 4 / 1 | 3 / 39 / 18 | 2 / 2 / 3 | 32 / 37 / 23 | **46 / 82 / 45 (173)** | 20 | 5 |
+| 03 · Belle Époque et Jules Ferry | 8 / 3 / 2 | 7 / 32 / 20 | 1 / 2 / 2 | 32 / 37 / 14 | **48 / 74 / 38 (160)** | 20 | 5 |
+| 04 · L’Europe coloniale | 6 / 4 / 3 | 6 / 29 / 18 | 1 / 2 / 2 | 29 / 32 / 16 | **42 / 67 / 39 (148)** | 20 | 5 |
+| 05 · Première Guerre mondiale | 4 / 1 / 3 | 6 / 33 / 17 | 1 / 2 / 2 | 42 / 57 / 27 | **53 / 93 / 49 (195)** | 20 | 5 |
+| 06 · Crise des années 30, dictatures | 5 / 6 / 3 | 3 / 10 / 6 | 1 / 2 / 1 | 44 / 57 / 27 | **53 / 75 / 37 (165)** | 20 | 4 |
+| 07 · Seconde Guerre mondiale, Europe | 4 / 1 / 3 | 6 / 25 / 5 | 1 / 2 / 2 | 69 / 129 / 26 | **80 / 157 / 36 (273)** | 20 | 5 |
+
+« J’écris » : 7 tâches par notion (8 pour la 01), soit 57 tâches × 3 niveaux.
+
+Quand un niveau n'existe pas dans le palier choisi, l'appli propose le niveau le plus proche dans ce palier. Au TNI, avec plusieurs niveaux côte à côte, l'appli choisit le document qui a des questions pour le plus de niveaux ; un niveau sans question sur ce document est sauté.
+
+## Déployer (GitHub + Vercel)
+
+Le dossier du projet est dans Google Drive : on travaille dans VS Code, puis on pousse sur GitHub. Remplacez le chemin par le vôtre (dans le Finder : clic droit sur le dossier, puis maintenir ⌥ → « Copier … comme nom de chemin »).
+
+```bash
+cd "$HOME/Library/CloudStorage/GoogleDrive-VOTRE-ADRESSE/Mon Drive/histoire-cm2"
+git init
+git add .
+git commit -m "Histoire CM2 : étape 1 (notions 00, 01, 02)"
+git branch -M main
+git remote add origin https://github.com/juliecarnis-web/histoire-cm2.git
+git push -u origin main
+```
+
+Sur [vercel.com](https://vercel.com) : **Add New… → Project**, importez le dépôt. `vercel.json` indique déjà **Output Directory = `public`**, sans commande de build. Cliquez sur **Deploy**. Chaque `git push` sur `main` redéploie le site.
+
+Pour tester en local : `npm start` (ou `python3 -m http.server -d public 8080`), puis ouvrez http://localhost:8080. `npm run apercu` fabrique `dist/apercu.html`, toute l'application dans un seul fichier (images comprises).
+
+## Utilisation en classe (TNI)
+
+| Touche | Action |
+|---|---|
+| Espace / Entrée | Montrer la réponse, puis écran suivant |
+| ← / → | Écran précédent / suivant |
+| P | Pause du chronomètre |
+| + / − (ou ↑ / ↓) | Ajouter / retirer 5 s |
+| M | Voir / masquer la méthode (après la réponse) |
+| F | Plein écran |
+| Z | Agrandir le document (ou toucher le document) ; Échap pour revenir |
+| Échap | Quitter |
+
+**Affichage** : le document occupe le haut de l'écran, en grand, avec sa légende ; les questions et les propositions sont plus petites, en bas. La taille s'ajuste pour que tout tienne sans défilement sur le TNI, images comprises. Sur téléphone, le texte ne descend pas sous 16 à 17 px environ et la page défile. Pas de boutons A−/A+.
+
+## Structure du code
+
+```
+public/
+  index.html, css/theme.css (couleur + logo), css/style.css (charte commune + documents, frise, personnages)
+  assets/logo.png, favicon.png
+  assets/docs/*.jpg      documents à étudier (recadrés depuis « Documents en grand »)
+  assets/slides/*.jpg    cartes « savoir-faire » de la classe (4 par notion)
+  js/app.js              routeur (#accueil, #apprendre, #reviser, #entrainer, #classe) + écrans
+  js/classroom.js        mode En classe (document commun + cartes de niveaux)
+  js/exercise.js         un exercice : choix, remise en ordre
+  js/content/docs.js     les documents (légende, nature, auteur, date, droits) et leurs questions ; les paires de documents croisés
+  js/content/histoire.js frise, personnages, vocabulaire, conséquences, « je justifie » de chaque notion
+  js/content/notions.js  leçons (Je retiens) + méthodes en 4 étapes (cartes savoir-faire)
+  js/content/qcm.js      QCM Wooflah de la classe
+  js/content/ecrit.js    tâches « J’écris » : consigne, savoir-faire, document(s), mots pour t’aider, réponse type en 3 paragraphes
+  js/gen/ecrit.js        une tâche « J’écris » aux 3 niveaux, étoiles
+  assets/lecon/          illustrations des mémos (portraits, pictogrammes de la frise, « Le savais-tu ? »)
+  js/gen/n00.js … n04.js un générateur par notion (+ son exemple guidé) ; gen/hist.js (fabriques communes) ; gen/index.js (registre, niveau, palier)
+  js/session.js, store.js, ui.js, viz.js, lib.js
+tools/  bundle.mjs (aperçu en un seul fichier)
+tests/  run.mjs (Node), e2e.py (navigateur)
+```
+
+### Ajouter une notion
+1. Ajouter ses documents dans `assets/docs/` et dans `content/docs.js` (format en tête du fichier), ses paires dans `PAIRS`.
+2. Ajouter sa frise, ses personnages, son vocabulaire, ses conséquences et ses « je justifie » dans `content/histoire.js`.
+3. Créer `public/js/gen/nXX.js` sur le modèle de `n02.js` (deux lignes + l'exemple guidé) et l'inscrire dans `gen/index.js` (`GENS`).
+4. Ajouter sa leçon et sa méthode dans `content/notions.js`, ses 4 cartes dans `assets/slides/`, ses QCM dans `content/qcm.js`.
+5. `npm test`, puis `npm run test:navigateur`.
+
+### Tests
+`npm test` (Node) contrôle :
+- **les documents** : image présente, légende, description, droits ; chaque question a 3 pièges distincts de la réponse ; un auteur ou une date demandés « d'après la légende » sont bien écrits dans la légende ; « la légende ne le dit pas » n'est accepté que si l'auteur est réellement absent ; chaque document a au moins une phrase « montre » et une « imagine » ;
+- **les connaissances** : la frise est rangée dans l'ordre, l'année affichée correspond à l'année de tri, pas de doublon ; jamais deux dates qui se recouvrent dans une même question (« septembre 1792 » n'est pas proposé avec « 20 septembre 1792 ») ; une remise en ordre ne contient pas deux périodes qui se chevauchent ;
+- **tous les exercices possibles** (582) : la bonne réponse est acceptée, chaque mauvaise réponse est refusée, une seule bonne proposition, 4 propositions distinctes (3 pour « montre / sait / imagine »), méthode en 4 étapes ;
+- **les QCM** : 4 options distinctes, une seule bonne réponse, explication non vide ;
+- les leçons, les cartes de méthode, les séances, les paliers « Documents » et le TNI (niveaux côte à côte sur le même document).
+
+- **« J’écris »** : 3 paragraphes distincts par réponse type, 4 savoir-faire par notion, au moins 6 tâches par notion, étoiles bien évaluées, « avec » = 2 tâches sur 10, « seulement » = que des tâches ;
+- **la place de la bonne réponse** : sur 6 000 questions tirées, A, B, C et D sont chacune la bonne réponse 25 % du temps (± 3 points).
+
+Dernier passage (étape 3) : **32 051 contrôles, 0 échec**.
+
+`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI). Dernier passage (étape 3) : **2 078 contrôles, 0 problème**.
+
+## Droits d'auteur
+
+**Publiés dans l'appli** :
+- **Œuvres anciennes du domaine public** : la caricature de 1789 ; Houël, « La prise de la Bastille » (1789) ; la peinture de la Déclaration des droits (vers 1789) ; David, « Le Serment du Jeu de paume » (1791) et « Le Sacre de Napoléon » (1805-1807) ; la gravure de Louis XVI ; les portraits de Robespierre et de Danton ; la page de titre du Code civil (1804, Gallica) ; Menzel (1872-1875, mort en 1905) ; Monet (1877, mort en 1926) ; Girardet (1844) ; le tableau de l'exode des paysans belges (fin du XIXᵉ siècle) ; Adler, « La grève au Creusot » (1899 ; Adler est mort en 1952, l'œuvre est libre depuis le 1ᵉʳ janvier 2023). Les reproductions fidèles d'œuvres du domaine public ne créent pas de nouveaux droits (directive européenne de 2019, article 14).
+- **Documents de l'enseignante** : les illustrations des mémos reprises dans la leçon (portraits dessinés, pictogrammes de la frise, images « Le savais-tu ? », dans `assets/lecon/`), le cahier de doléances reconstitué, le tableau « avant / après 1789 », la mise en page de la Déclaration et du décret de 1793, les cartes de 1792, les cartes « savoir-faire », la méthode DANSS, le logo, les détails agrandis (Serment, Adler).
+
+- **Étape 2, domaine public** : la carte postale du monument à la République (fin du XIXᵉ siècle) ; la photographie de l’école de Buigny-lès-Gamaches (vers 1900) ; l’affiche PLM de l’Exposition universelle de 1889 ; l’image « Les colonies françaises » (G. Dascher, L. Geisler, vers 1900) ; la caricature d’Henri Meyer (Le Petit Journal, 1898 ; Meyer est mort en 1899).
+- **Étape 2, documents de l’enseignante** : la lettre de Jules Ferry reconstituée, le texte « La domination de l’Europe ».
+- **Droits confirmés par l’enseignante (02/12)** : la photographie des femmes qui réclament le droit de vote, celle du chantier de chemin de fer (travail forcé) et la carte des empires coloniaux (« elles sont libres de droits, je possède les droits »).
+- **Étape 3, domaine public** : Albert Herter, « Le Départ des poilus, août 1914 » (1926 ; Herter est mort en 1950, libre depuis le 1ᵉʳ janvier 2021) ; la photographie des ouvrières dans une usine d’obus et celle des soldats « Une guerre mondiale » (1914-1918) ; la photographie de Varsovie (rapport Stroop, 1943, document officiel allemand produit comme preuve à Nuremberg) ; le portrait de Léon Blum (Agence Meurisse).
+- **Étape 3, documents de l’enseignante** : les photographies de la plaque de l’avenue Maurice-Berteaux et de la plaque du Chambon-sur-Lignon, le graphique « Chômage et vote nazi », le texte « L’idéologie nazie », la carte « L’Europe en 1957 », les encadrés et détails agrandis.
+- **Étape 3, images en ligne sur Wikipédia / Wikimedia Commons (vérifié par l’enseignante, 02/12)** : les portraits d’Hitler et de Mussolini, « Hitler passant ses troupes en revue » (1935), la photographie de Montoire, « Poilus dans une tranchée », l’affiche « À tous les Français ».
+  - Montoire : photographie de Heinrich Hoffmann, Bundesarchiv, Bild 183-H25217, licence **CC BY-SA 3.0 DE**. Le crédit (auteur, source, licence) est affiché dans l’appli, comme l’exige la licence.
+  - Règle pour les autres : sur Commons, une image est soit du domaine public, soit sous licence libre (CC BY, CC BY-SA). Si sa page indique CC BY ou CC BY-SA, il faut recopier dans `credit` (dans `content/docs.js`) l’auteur et la licence de la page du fichier. Attention : quelques images de la Wikipédia anglaise sont « non libres » (usage encyclopédique seulement) ; celles de Commons ne le sont jamais.
+  - L’affiche « À tous les Français » : premier tirage à Londres fin juillet 1940 (Musée de l’Armée).
+
+**Non publiés** :
+- **« Guernica » de Picasso (1937)** : Picasso est mort en 1973, l’œuvre est protégée jusqu’en 2044 (droits gérés par la succession Picasso). L’image n’est pas dans l’appli. La question QCM n° 136, qui en parle sans la montrer, est gardée (voir cas 48).
+- Par choix et non pour des raisons de droits : dans le mémo 06, l’image « Le savais-tu ? » (une affiche de propagande nazie générée par IA) et les pictogrammes croix gammée, étoile de David et « Travail Famille Patrie » ; dans le mémo 07, le pictogramme de l’étoile jaune (voir cas 45 et 51).
+- Les parties des mémos qui contiennent une erreur signalée (« En bref », « Ce qui change ») ne sont pas reprises.
+
+Décision de l'enseignante (02/12) : usage de classe, sans diffusion commerciale, sans code d'accès. Les accords sur l'exception pédagogique visent une mise en ligne sur un intranet ou un ENT ; déposer l'appli sur l'ENT de l'école reste possible à tout moment.
+
+## Polices (RGPD)
+
+Titres en cursive scolaire (*Playwrite FR Moderne*) et texte en *Andika*, chargés depuis Google Fonts, comme les applications jumelles. Pour un site sans service tiers : placer les `.woff2` dans `public/fonts/`, supprimer les `<link>` Google Fonts de `index.html` et ajouter les `@font-face` en tête de `style.css` (mêmes noms de familles).
+
+## À valider par l'enseignante
+
+Tout ce qui suit a été rédigé ou décidé par Claude.
+
+**Étape 1 (notions 00, 01, 02)**
+- « Je retiens » des trois notions (repris des mémos, corrigés : voir les cas litigieux) et les « Attention au piège ! ».
+- Toutes les questions sur les documents (`content/docs.js`), les phrases « montre / sait / imagine », les 23 questions sur deux documents croisés.
+- Les « conséquences » de chaque événement, les « je justifie », les exemples guidés (DANSS sur la caricature, le Sacre, l'usine de Menzel).
+- Définitions ajoutées (absentes des mémos) : *tiers état*, *cahier de doléances*, *suspect*, *grève*. *Émigré* vient de la note du décret.
+- Deux faits ajoutés, absents des sources : la photographie n'existe pas encore en 1789 (question sur Houël) ; « an XII » appartient au calendrier républicain (question sur le Code civil).
+- **Étape 2** : toutes les questions des notions 03 et 04, les 10 paires de documents croisés, les 14 tâches « J’écris » ; « Ce qui change » des notions 03 et 04 (réécrit, voir les cas 28 et 29) ; définitions ajoutées : *Exposition universelle*, *droit de vote*, *matière première* ; QCM n° 84 et 99 retouchés.
+- **Étape 3** : toutes les questions des notions 05, 06 et 07, les 14 nouvelles paires de documents croisés, les 21 tâches « J’écris » ; les tableaux « Ce que change la guerre », « Démocratie ou dictature ? », « De la guerre à la coopération » ; les trois « Le savais-tu ? » (05 : plus de 30 000 monuments aux morts ; 06 : texte sans image sur les congés payés de 1936 ; 07 : les douze étoiles du drapeau européen) ; les rôles de Roosevelt, Adenauer et Schuman ; QCM n° 132 et 138 retouchés.
+- **Les 57 réponses types « J’écris »** (`content/ecrit.js`) et les « mots pour t’aider » ajoutés quand le manuel n’en donnait pas.
+- Les QCM Wooflah sont repris tels quels, sauf les n° 20, 27, 30, 34, 54 et 58 (voir cas 1, 7, 11, 15, 16, 17).
+
+## Cas litigieux — étape 1 (notions 00 à 02)
+
+En attendant votre réponse, *mon choix* est appliqué. Répondez du type « 1 ok, 7 retirer ».
+
+1. **Mémo 00, Robespierre « défend la République » en 1789.** *Mon choix* : « il défend l'égalité entre les citoyens » (mémo et explication du QCM n° 20). *Autre option* : texte du mémo.
+2. **Mémo 00, les femmes réclament « la fin de la monarchie » (5-6 octobre).** *Mon choix* : « du pain ; le roi est ramené à Paris » (carte savoir-faire). *Autre option* : texte du mémo.
+3. **Mémo 00, « après 1789, le pouvoir appartient au peuple ».** *Mon choix* : « le roi doit partager le pouvoir avec les représentants de la nation » ; aucune question sur qui gouverne après 1789. *Autre option* : tableau du mémo.
+4. **Proclamation de la République : 22 septembre (mémo) ou 21 septembre (carte de 1792).** *Mon choix* : « septembre 1792 » dans la leçon et la frise ; la carte garde « 21 septembre ». *Autre option* : une seule date partout.
+5. **Mémo 01, colonne « Après 1815 »** (le pouvoir vient de la nation…) : après 1815, c'est le retour du roi. *Mon choix* : colonne « Sous Napoléon ». *Autre option* : reformuler « après 1815 ».
+6. **Page 11 (« L'avènement de Bonaparte », « L'empire »)** : le franc et les lycées datent du Consulat. *Mon choix* : encadrés non repris. *Autre option* : les reprendre corrigés.
+7. **Gravure « Arrestation de Louis XVI aux Tuileries, 10 août 1792 ».** *Mon choix* : légende « Louis XVI face aux émeutiers aux Tuileries, 1792 », aucune question sur la date de la gravure ; QCM n° 34 réécrit à partir de votre carte du 10 août. *Autre option* : retirer la gravure.
+8. **Mémo 02, « la population urbaine devient majoritaire » (fin XIXᵉ).** *Mon choix* : « la France reste majoritairement rurale » (carte savoir-faire). *Autre option* : texte du mémo.
+9. **Mémo 02, ligne Paris – Saint-Germain « en 1847 ».** *Mon choix* : 1837. *Autre option* : 1847.
+10. **Mémo 02, « Paris : 650 000 habitants en 1800 ».** *Mon choix* : chiffre non repris. *Autre option* : le reprendre.
+11. **Menzel, « La Fonderie, 1875 ».** *Mon choix* : « Le Laminoir (appelé en classe « La Fonderie »), 1872-1875 » ; aucune question sur le titre ; explication du QCM n° 54 adaptée. *Autre option* : votre titre seul.
+12. **Tableau de l'exode des paysans belges sans auteur** (peut-être Eugène Laermans, « Les Émigrants », 1896 : non vérifié). *Mon choix* : seule question d'auteur = « la légende ne le dit pas ». *Autre option* : vous me donnez la source.
+13. **Cahier de doléances** : reconstitution moderne. *Mon choix* : légende « Texte inspiré des cahiers de doléances (reconstitution) ». *Autre option* : « Extrait d'un cahier de doléances, 1789 ».
+14. **Titre de la caricature** : l'image porte « ben tôt », votre légende « bien tôt ». *Mon choix* : « ben tôt », comme sur l'image ; une question niveau 3 fait traduire le titre. *Autre option* : « bien tôt ».
+15. **Adler, « La grève du Creusot »** : le titre de l'œuvre est « La Grève au Creusot ». *Mon choix* : « La grève au Creusot » (légende et QCM n° 58). *Autre option* : votre titre.
+16. **« Napoléon devient empereur le 2 décembre 1804 »** : l'Empire est proclamé le 18 mai 1804 ; le 2 décembre, c'est le **sacre**. *Mon choix* : « sacré empereur le 2 décembre 1804 » (frise, leçon, QCM n° 27). *Autre option* : garder « devient empereur ».
+17. **« Robespierre dirige le Comité de salut public »** : il en est le membre le plus influent, pas le président en titre. *Mon choix* : « il joue un rôle majeur au Comité de salut public » (QCM n° 30, personnages). *Autre option* : « dirige ».
+18. **Erreurs du manuel (frise 01, séance 11)** : « 9 novembre 1789 » au lieu de 1799, « 18 juin 1915 » au lieu de 1815 (Waterloo). Ces consignes ne sont pas dans l'appli ; à corriger dans votre manuel.
+19. **Frise niveau 3 sur toute la période** (notions mélangées), proposée avec tous les paliers, au lieu de lier l'étendue de la frise au palier « Documents ». *Autre option* : frise de la seule notion à tous les niveaux.
+20. **Palier « Un document à explorer »** = questions d'observation de l'image (plutôt qu'une légende raccourcie), pour que chaque question reste justifiable. *Autre option* : légende réduite.
+21. **Portraits de Robespierre et de Danton** : légende sans auteur ni date, donc pas de question DANSS sur eux, sauf « la légende ne le dit pas ». *Autre option* : vous ajoutez l'auteur dans la légende.
+
+## Cas litigieux — étape 1 bis (leçon illustrée, « J’écris »)
+
+22. **« Le savais-tu ? » de 1789** : le dessin du mémo montre un drapeau tricolore sur la Bastille pendant l’attaque, ce qui est anachronique (le drapeau tricolore n’existe pas encore). *Mon choix* : image recadrée sous le drapeau. *Autre option* : image entière.
+23. **Frise 01** : le mémo a 6 pictogrammes, la frise de l’appli 8 dates (10 août et Valmy viennent de votre carte de 1792). *Mon choix* : ces deux dates sans pictogramme. *Autre option* : vous me donnez deux pictogrammes.
+24. **Étoiles** : la tâche compte comme réussie à partir de 2 étoiles, et elle ne fait pas monter ni descendre l’étiquette « Solide / À revoir » de la notion (seuls les exercices corrigés par l’appli comptent). *Autre option* : compter les étoiles aussi.
+25. **Apprendre** : 6 exercices au lieu de 5 (la tâche « J’écris » est au niveau 2). *Autre option* : 4 exercices + 1 tâche.
+26. **« Montre / sait / imagine »** : les 3 propositions sont maintenant mélangées (la bonne réponse était trop souvent en A). *Autre option* : ordre fixe, avec plus de phrases « je sais » et « j’imagine ».
+
+## Décisions prises (02/12, après l’étape 1)
+
+- Les trois chapitres tests (00, 01, 02) sont validés, avec mes choix pour les cas 1 à 26. Les chapitres suivants suivent la même procédure.
+
+## Cas litigieux — étape 2 (notions 03 et 04)
+
+27. **Mémo 03, frise** : « 16 juin 1881 : école gratuite, laïque et obligatoire ». En 1881, l’école primaire publique devient seulement gratuite ; l’obligation (6-13 ans) et la laïcité de l’enseignement public datent de la loi du 28 mars 1882. *Mon choix* : votre carte savoir-faire et votre frise « Situer dans le temps ». *Autre option* : texte du mémo.
+28. **Mémo 03, « Avant 1870 : la France est une monarchie »** : avant 1870, c’est le Second Empire (Napoléon III). *Mon choix* : « La France est un empire : Napoléon III la dirige » (Napoléon III n’est pas dans vos sources). *Autre option* : « La France n’est pas une république ».
+29. **Mémo 03, la radio** transforme la vie à la Belle Époque : la radio n’entre dans les foyers qu’après la Première Guerre mondiale. *Mon choix* : « l’électricité, le téléphone et le cinéma ». *Autre option* : garder la radio.
+30. **Bornes de la Belle Époque** : « avant 1914 » (mémo), « 1870-1914 » (mémo, « Ce qui change »), « 1880-1914 » (manuel). *Mon choix* : « vers 1880-1914 », sans question sur la date de début. *Autre option* : 1870-1914.
+31. **Monument à la République, « édité entre 1880 et 1883 »** : le monument est inauguré en 1883 ; les cartes photochromes de ce type datent plutôt des années 1890. *Mon choix* : « fin du XIXᵉ siècle », aucune question de date. Le bonnet phrygien n’est pas lisible à cette résolution : pas de question sur la coiffure (question 2 de votre manuel). *Autre option* : votre légende.
+32. **Lettre de Jules Ferry (« fac-similé »)** : c’est une reconstitution manuscrite (l’original est une circulaire imprimée) ; le texte reprend fidèlement des extraits de la lettre du 17 novembre 1883. *Mon choix* : légende « reconstitution ». *Autre option* : « fac-similé ».
+33. **Photographie des femmes « La femme doit voter »** : sans date ; les tenues font penser aux années 1910-1920, peut-être après 1914. *Mon choix* : question « date → la légende ne le dit pas » ; la tâche « Démontre que… avant 1914 » est gardée (l’affirmation est vraie : les Françaises votent pour la première fois en 1945). *Autre option* : vous me donnez la date.
+34. **Carte des empires coloniaux** : l’Islande est en rouge (« Empire anglais ») alors qu’elle dépend du Danemark ; l’Égypte est en bleu (« autres colonies ») alors qu’elle est occupée par les Britanniques dès 1882. *Mon choix* : aucune question sur ces deux territoires. *Autre option* : corriger la carte.
+35. **Photographie du travail forcé** : ni date ni lieu ; elle ressemble aux chantiers du chemin de fer Congo-Océan (1921-1934), donc après la période étudiée. *Mon choix* : légende sans date, questions uniquement sur ce qui est visible. *Autre option* : retirer la photographie ou préciser sa source.
+36. **Mémo 04, « XIXᵉ siècle (vers 1870-1914) »** : 1901-1914 appartient au XXᵉ siècle. *Mon choix* : « fin du XIXᵉ et début du XXᵉ siècle (vers 1870-1914) » ; QCM n° 84 corrigé. *Autre option* : texte du mémo.
+37. **QCM n° 99** : le piège « Une métropole est un territoire sans gouvernement étranger » est vrai, donc défendable. *Mon choix* : remplacé par « Une métropole est un territoire dominé par sa colonie ». *Autre option* : retirer la question.
+38. **Rani Lakshmibai** : la naissance est datée de 1828 ou de 1835 selon les sources. *Mon choix* : aucune question sur les dates de naissance des personnages. *Autre option* : —.
+39. **Image « Les colonies françaises »** : votre légende « La France apportant le progrès et la civilisation » n’est pas le titre de l’image ; le titre imprimé est « Les colonies françaises » (dessin G. Dascher, gravure L. Geisler). *Mon choix* : les deux dans la légende. *Autre option* : votre légende seule.
+40. **Caricature de Meyer** : titre exact « En Chine. Le gâteau des rois et… des empereurs », auteur **Henri** Meyer (et non Henry). *Mon choix* : corrigé dans la légende. *Autre option* : votre légende.
+
+## Cas litigieux — étape 3 (notions 05 à 07)
+
+**Décision de l’enseignante (02/12)** : mes choix sont validés pour les cas 41 à 55.
+
+41. **Mémo 05, frise** : le génocide des Arméniens (1915) est placé après Verdun (1916). *Mon choix* : l’ordre chronologique (1915 avant 1916). *Autre option* : —.
+42. **Mémo 05, « plus de 9 millions de morts »** : les estimations varient (de 9 à 10 millions de militaires, sans compter les civils). *Mon choix* : « des millions de morts », sans chiffre ni question sur ce nombre. *Autre option* : garder « plus de 9 millions ».
+43. **Manuel 05, la plaque** : le manuel parle d’instituteurs « nés en Seine-et-Oise ». La plaque dit « Aux instituteurs de Seine-et-Oise, aux enfants de la commune, morts pour la patrie. Le département. 1914-1918 ». *Mon choix* : les questions suivent le texte de la plaque. *Autre option* : —.
+44. **Photographie « Une guerre mondiale »** : ni auteur, ni date, ni lieu. L’image seule ne permet pas d’affirmer d’où vient le soldat. *Mon choix* : aucune question sur son origine ; la question « que permet de comprendre ce document ? » s’appuie sur la légende et votre carte savoir-faire (« des soldats venus des colonies participent aussi »). *Autre option* : vous me donnez la source et je précise la légende.
+45. **Mémo 06, illustrations** : le pictogramme « antisémitisme » est une étoile de David (il associerait le symbole des victimes à la haine qu’elles subissent) ; le pictogramme « propagande » porte « Travail Famille Patrie », la devise de Vichy (1940), anachronique pour les années 1930 ; l’image « Le savais-tu ? » est une affiche nazie générée par IA. *Mon choix* : rien de tout cela n’est repris ; « Le savais-tu ? » réécrit sans image (les congés payés de 1936). *Autre option* : vous fournissez d’autres illustrations.
+46. **Graphique chômage / vote nazi** : les valeurs du chômage sont approximatives ; les scores du parti nazi (2,6 %, 18,3 %, 37,3 %, 33,1 %) sont exacts. *Mon choix* : seulement des questions de tendance sur le chômage, et des valeurs précises uniquement pour les scores. *Autre option* : —.
+47. **Texte « L’idéologie nazie », « parti fondé en 1919 »** : fondé en 1919 sous le nom de DAP, il devient le NSDAP en 1920. *Mon choix* : votre texte inchangé, aucune question sur 1919. *Autre option* : préciser « fondé en 1919, sous un autre nom ».
+48. **« Guernica »** : l’œuvre est exclue (droits, voir plus haut). La QCM n° 136 demande ce que montre le tableau sans que l’élève le voie. *Mon choix* : je la garde, car elle se comprend avec la leçon. *Autre option* : la retirer, ou la garder seulement quand la classe a vu l’œuvre dans un livre.
+49. **Mémo 07, frise** : le 18 juin 1940 est placé après le 22 juin. *Mon choix* : 18 juin (appel), puis 22 juin (armistice). *Autre option* : —.
+50. **Mémo 07, « 1942-1944 : Résistance et persécutions »** : la Résistance commence dès 1940. *Mon choix* : « 1942-1944 : persécutions et déportations des Juifs de France ; la Résistance se développe ». *Autre option* : texte du mémo.
+51. **Mémo 07, illustrations et vocabulaire** : le pictogramme de l’étoile jaune n’est pas repris (la frise garde une case vide), et les définitions reprises de la leçon 06 sont remplacées par le vocabulaire de la leçon 07 (occupation, Vichy, collaboration, Résistance, France libre, déportation, Shoah, Justes, débarquement, Libération, CECA, CEE). *Autre option* : reprendre le pictogramme.
+52. **Affiche « À tous les Français »** : ce n’est pas le texte de l’appel radio du 18 juin, mais une affiche imprimée à Londres à l’été 1940. *Mon choix* : légende « elle reprend l’esprit de l’appel du 18 juin » ; aucune question ne la présente comme le discours radio. *Autre option* : —.
+53. **Photographies de persécutions (Varsovie)** : *Mon choix* : aucune phrase « j’imagine » sur ces images et aucune question qui inviterait à inventer, pour respecter la mémoire des victimes (votre carte 3). *Autre option* : —.
+54. **Fin de la guerre** : le mémo dit « 8 mai 1945 : fin de la guerre ». *Mon choix* : « fin de la guerre en Europe », comme votre carte 1 ; le 2 septembre 1945 (capitulation du Japon) est ajouté à la frise. *Autre option* : 8 mai seul.
+55. **QCM n° 138** : l’explication renvoie au « document 7 » du manuel. *Mon choix* : « La légende indique une photographie de 1935… ». **QCM n° 132** : « dans l’exercice sur l’Allemagne » devient « d’après le graphique sur l’Allemagne (1928-1932) ». *Autre option* : textes d’origine.

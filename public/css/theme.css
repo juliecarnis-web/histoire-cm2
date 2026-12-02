@@ -1,0 +1,23 @@
+/* ═════════════════════════════════════════════════════════════════════
+   THÈME DE LA MATIÈRE — le seul fichier qui change d'une application à l'autre
+   (avec assets/logo.png, assets/favicon.png et le nom dans index.html).
+   Calcul mental : noir #141414.  Étude de la langue : bleu roi #2855a6.  Orthographe : vert #33702a.
+   Lecture-compréhension : orange #c4520a.
+   Histoire : bleu marine #1f3f75 (texte blanc dessus : 10,4:1) ; bleu pastel #a9cbee en accent (décor uniquement).
+   ═════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --subject: #1f3f75;       /* couleur de la matière (boutons, cartes, bordures, puces) */
+  --subject-soft: #e7f0fb;  /* fond bleu pastel très clair (sélections, encadrés) */
+  --subject-ink: #17305a;   /* version foncée (textes colorés sur fond clair) */
+  --accent-2: #a9cbee;      /* bleu pastel : décor uniquement (jamais sous un texte blanc) */
+}
+
+/* Logo de la matière (en-tête, accueil, TNI) */
+.logo { background-image: url('../assets/logo.png'); }
+.hero .logo { aspect-ratio: 560 / 412; }
+.brand .logo { width: 62px; height: 46px; }
+.ftop .logo { width: 72px; height: 54px; }
+.hero { grid-template-columns: 260px 1fr; }
+.hero .logo { max-width: 260px; }
+@media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }

@@ -1,0 +1,13 @@
+{
+  "name": "histoire-cm2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application web d'entraînement en histoire pour le CM2 (leçons, méthodes en 4 étapes, frise, documents, mode TNI).",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "test:navigateur": "python3 tests/e2e.py",
+    "apercu": "node tools/bundle.mjs",
+    "start": "npx --yes serve public"
+  },
+  "license": "UNLICENSED"
+}
