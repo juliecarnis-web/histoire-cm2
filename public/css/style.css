@@ -902,7 +902,8 @@ body.tni-play .site-foot, body.printing .site-foot { display: none; }
 .xql li { margin: 2px 0; }
 .xql.mental li { color: #333; }
 .xaide { margin-top: 6px; padding: 4px 8px; border: 1px dashed #7f97ba; border-radius: 6px; font-size: 9.5pt; }
-.xlines { height: 42mm; margin-top: 6px; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(8.4mm - 1px), #b8c2d0 calc(8.4mm - 1px), #b8c2d0 8.4mm); }
+.xlines { margin-top: 6px; background: none; }
+.xlines span { display: block; height: 8.4mm; border-bottom: 1px solid #9aa6b6; background: none; }
 .xfoot { text-align: right; color: #777; font-size: 8pt; margin-top: 6px; }
 .pbar { max-width: 210mm; margin: 0 auto; }
 @page { size: A4 portrait; margin: 10mm 10mm 12mm; @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #777; } }

@@ -252,7 +252,7 @@ function printView(ctx, list, cfg, save) {
       <div class="xdocs n${ex.docs.length}">${docsHtml(ex)}</div>
       ${blocs}
       ${ex.aide ? `<div class="xaide"><b>${ex.aide.titre} :</b> ${ex.aide.texte}</div>` : ''}
-      ${cfg.lines ? '<div class="xlines" aria-hidden="true"></div>' : ''}
+      ${cfg.lines ? `<div class="xlines" aria-hidden="true">${'<span></span>'.repeat(5)}</div>` : ''}
     </article>`;
   };
   ctx.setView(`<div class="no-print pbar">
