@@ -97,6 +97,59 @@ Sur [vercel.com](https://vercel.com) : **Add New… → Project**, importez le d
 
 Pour tester en local : `npm start` (ou `python3 -m http.server -d public 8080`), puis ouvrez http://localhost:8080. `npm run apercu` fabrique `dist/apercu.html`, toute l'application dans un seul fichier (images comprises).
 
+## Espace enseignant (🔒, mot de passe)
+
+Lien discret « 🔒 Espace enseignant » en bas de chaque page (adresse : `#prof`). Après le mot de passe :
+- **Le manuel d’exercices complet** (PDF) : l’ouvrir dans un nouvel onglet, ou le télécharger.
+- **Les études documentaires du manuel**, sans le QCM : choisissez des exercices de n’importe quels chapitres, en tapant « 00, 13, 25 », une plage « 20-25 » ou un chapitre « ch1 », ou en cliquant dans la liste. L’ordre suit votre sélection ou les numéros.
+- **Projeter au TNI** : document en grand (🔍 / Z pour agrandir), consigne, puis les questions une par une (Espace), ou toutes d’un coup (A). **C** affiche ou masque la correction. ← → pour changer d’exercice, F plein écran, Échap pour revenir.
+- **Préparer le PDF** : aperçu A4 avec votre logo, une ligne « Prénom / Date », les exercices à la suite (aucun n’est coupé entre deux pages) ou un par page, des lignes pour répondre si vous le souhaitez. **Jamais de correction.** Cliquez sur « Imprimer / Enregistrer en PDF », puis choisissez « Enregistrer au format PDF ». Les numéros de page s’impriment avec Chrome ou Edge.
+
+**Exercices disponibles** : les 48 études documentaires du manuel, chapitres 00 à 07 (exercices 00 à 05, 10 à 15… 70 à 75).
+
+Au TNI, le texte s’ajuste pour que tout tienne sans défilement, correction comprise (vérifié pour les 48 exercices en 1920 × 1080). Sur un petit écran d’ordinateur, le texte ne descend jamais sous 16 px : si besoin, la colonne des questions s’élargit, puis défile.
+
+### Protection : comment ça marche
+
+Le dépôt GitHub est public : tout ce qui est dans `public/` peut être lu par n’importe qui. Le contenu de l’espace enseignant est donc **chiffré** (AES-256, clé tirée de votre mot de passe) :
+- `prive/` contient les originaux : `manuel.pdf`, `exercices.mjs` (études documentaires et corrections), `img/` (frises et textes recadrés). **Ce dossier n’est jamais envoyé sur GitHub** (il est dans `.gitignore`).
+- `npm run chiffrer` fabrique `public/prof/` (cle.json, exos.bin, manuel.bin) : ces fichiers sont publiés, mais illisibles sans le mot de passe.
+- Le mot de passe n’est écrit nulle part : ni dans le code, ni sur GitHub, ni sur Vercel. Il est oublié quand vous fermez l’onglet.
+
+**Première mise en place** (une seule fois, dans le terminal de VS Code, dans le dossier du projet) :
+1. Vérifiez que Node est installé : `node -v` doit afficher v18 ou plus. Sinon, installez la version « LTS » depuis nodejs.org.
+2. `npm run chiffrer` : tapez votre mot de passe (au moins 10 caractères ; une petite phrase est idéale), deux fois. Chaque caractère tapé s’affiche sous forme de point (•) : le mot de passe reste caché.
+3. `git add .`, puis `git commit -m "Espace enseignant"`, puis `git push`.
+
+**Changer de mot de passe, ou après une mise à jour des exercices** : relancez `npm run chiffrer`, puis `git add .`, `git commit`, `git push`. Si vous oubliez le mot de passe, rien n’est perdu : les originaux sont dans `prive/`, il suffit de rechiffrer avec un nouveau mot de passe.
+
+**Attention** : si vous supprimez le dossier `prive/` de votre ordinateur, vous perdez les originaux. Gardez une copie du zip.
+
+L’aperçu publié sur claude.ai utilise un mot de passe de test, et le manuel complet n’y est pas inclus (fichier trop lourd). Le zip ne contient pas `public/prof/` : c’est votre commande `npm run chiffrer` qui le crée, avec votre mot de passe.
+
+## Ressources complémentaires (liens du manuel)
+
+Les 53 liens du manuel (vidéos, quiz, articles Lumni, vidéos YouTube, une vidéo Canopé) sont dans `content/ressources.js`. Ils apparaissent **seulement dans le mode « En classe »**, pour que vous choisissiez quand les montrer :
+- **dans les réglages de la séance** (partie « 3. Ressources complémentaires ») : les liens des notions choisies, rangés par notion ;
+- **pendant la séance** : bouton 🎬 ou touche **R**. Les ressources du document à l’écran viennent en premier (un petit chiffre sur le bouton 🎬 indique combien il y en a).
+
+Chaque lien s’ouvre dans un nouvel onglet, et la séance reste ouverte. Chaque lien est rattaché au document près duquel il se trouve dans le manuel ; les vidéos des premières pages de chaque chapitre sont notées « Vidéo d’ouverture du chapitre ».
+
+| Notion | Liens | Dont rattachés à un document |
+|---|---|---|
+| 00 | 7 | 5 |
+| 01 | 10 | 7 |
+| 02 | 4 | 3 |
+| 03 | 6 | 5 |
+| 04 | 5 | 4 |
+| 05 | 7 | 5 |
+| 06 | 8 | 6 |
+| 07 | 6 | 5 |
+
+**Liens non vérifiés** : Lumni refuse la lecture depuis l’espace de travail de Claude, et YouTube a bloqué les requêtes après la première vidéo. Les titres Lumni sont tirés de l’adresse de chaque page ; seule la vidéo « La Révolution française CM1-CM2 » (Maître Lucas, 8 min 53) a été vérifiée. **À faire avant usage** : ouvrir chaque lien une fois (réglages En classe, notion par notion), et corriger ou supprimer dans `content/ressources.js` les liens morts ou mal titrés.
+
+Pour ajouter un lien : une ligne `L('05', 'd05-usine', 'video', 'Titre', 'https://…')` dans `content/ressources.js` (le document est facultatif : `null`).
+
 ## Utilisation en classe (TNI)
 
 | Touche | Action |
@@ -108,6 +161,9 @@ Pour tester en local : `npm start` (ou `python3 -m http.server -d public 8080`),
 | M | Voir / masquer la méthode (après la réponse) |
 | F | Plein écran |
 | Z | Agrandir le document (ou toucher le document) ; Échap pour revenir |
+| R | Ressources complémentaires (bouton 🎬) ; Échap pour revenir |
+
+Espace enseignant, projection des exercices du manuel : Espace (question suivante), A (toutes les questions), C (correction), ← → (exercice), Z, F, Échap.
 | Échap | Quitter |
 
 **Affichage** : le document occupe le haut de l'écran, en grand, avec sa légende ; les questions et les propositions sont plus petites, en bas. La taille s'ajuste pour que tout tienne sans défilement sur le TNI, images comprises. Sur téléphone, le texte ne descend pas sous 16 à 17 px environ et la page défile. Pas de boutons A−/A+.
@@ -154,9 +210,9 @@ tests/  run.mjs (Node), e2e.py (navigateur)
 - **« J’écris »** : 3 paragraphes distincts par réponse type, 4 savoir-faire par notion, au moins 6 tâches par notion, étoiles bien évaluées, « avec » = 2 tâches sur 10, « seulement » = que des tâches ;
 - **la place de la bonne réponse** : sur 6 000 questions tirées, A, B, C et D sont chacune la bonne réponse 25 % du temps (± 3 points).
 
-Dernier passage (étape 3) : **32 051 contrôles, 0 échec**.
+Il vérifie aussi les exercices du manuel (pas de QCM repris, documents existants, chaque question a sa correction), la lecture d’une sélection « 00, 13, 25 », que `prive/` est ignoré par git et que `public/prof/` n’est pas publié en clair. Dernier passage (espace enseignant, 48 exercices) : **32 657 contrôles, 0 échec**.
 
-`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI). Dernier passage (étape 3) : **2 078 contrôles, 0 problème**.
+`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI), ainsi que les ressources complémentaires (liste dans les réglages En classe, nouvel onglet, fenêtre 🎬 / touche R pendant la séance). L’espace enseignant est testé aussi : mauvais puis bon mot de passe, sélection, questions une par une, correction, aucun défilement au TNI, impression sans correction, verrouillage. Dernier passage (espace enseignant) : **2 123 contrôles, 0 problème**.
 
 ## Droits d'auteur
 
@@ -197,6 +253,7 @@ Tout ce qui suit a été rédigé ou décidé par Claude.
 - Deux faits ajoutés, absents des sources : la photographie n'existe pas encore en 1789 (question sur Houël) ; « an XII » appartient au calendrier républicain (question sur le Code civil).
 - **Étape 2** : toutes les questions des notions 03 et 04, les 10 paires de documents croisés, les 14 tâches « J’écris » ; « Ce qui change » des notions 03 et 04 (réécrit, voir les cas 28 et 29) ; définitions ajoutées : *Exposition universelle*, *droit de vote*, *matière première* ; QCM n° 84 et 99 retouchés.
 - **Étape 3** : toutes les questions des notions 05, 06 et 07, les 14 nouvelles paires de documents croisés, les 21 tâches « J’écris » ; les tableaux « Ce que change la guerre », « Démocratie ou dictature ? », « De la guerre à la coopération » ; les trois « Le savais-tu ? » (05 : plus de 30 000 monuments aux morts ; 06 : texte sans image sur les congés payés de 1936 ; 07 : les douze étoiles du drapeau européen) ; les rôles de Roosevelt, Adenauer et Schuman ; QCM n° 132 et 138 retouchés.
+- **Espace enseignant** : toutes les corrections des 48 études documentaires (chapitres 00 à 07), dans `prive/exercices.mjs`. Les consignes et questions sont celles du manuel, recopiées sans le QCM.
 - **Les 57 réponses types « J’écris »** (`content/ecrit.js`) et les « mots pour t’aider » ajoutés quand le manuel n’en donnait pas.
 - Les QCM Wooflah sont repris tels quels, sauf les n° 20, 27, 30, 34, 54 et 58 (voir cas 1, 7, 11, 15, 16, 17).
 
@@ -274,3 +331,43 @@ En attendant votre réponse, *mon choix* est appliqué. Répondez du type « 1 o
 53. **Photographies de persécutions (Varsovie)** : *Mon choix* : aucune phrase « j’imagine » sur ces images et aucune question qui inviterait à inventer, pour respecter la mémoire des victimes (votre carte 3). *Autre option* : —.
 54. **Fin de la guerre** : le mémo dit « 8 mai 1945 : fin de la guerre ». *Mon choix* : « fin de la guerre en Europe », comme votre carte 1 ; le 2 septembre 1945 (capitulation du Japon) est ajouté à la frise. *Autre option* : 8 mai seul.
 55. **QCM n° 138** : l’explication renvoie au « document 7 » du manuel. *Mon choix* : « La légende indique une photographie de 1935… ». **QCM n° 132** : « dans l’exercice sur l’Allemagne » devient « d’après le graphique sur l’Allemagne (1928-1932) ». *Autre option* : textes d’origine.
+
+## Cas litigieux — ressources complémentaires
+
+En attendant votre réponse, *mon choix* est appliqué.
+
+56. **Liens non vérifiés** (voir « Ressources complémentaires ») : Lumni et YouTube n’ont pas pu être consultés d’ici. *Mon choix* : tous les liens sont gardés, avec un titre tiré de leur adresse ; vous les testez une fois. *Autre option* : je ne garde que ceux que vous confirmez.
+57. **Titres des vidéos YouTube** : leur titre exact n’a pas pu être lu, sauf pour la première. *Mon choix* : « Vidéo d’ouverture du chapitre », et « Vidéo YouTube placée à côté du portrait de Robespierre » pour celle de la page 15. *Autre option* : vous me donnez les titres.
+58. **Vidéo Lumni « Un régime fasciste sous Hitler »** : le titre confond fascisme (Italie) et nazisme (Allemagne), que la leçon 06 distingue. *Mon choix* : affichée sous le titre « Le régime nazi sous Hitler », avec une note qui cite le titre Lumni. *Autre option* : retirer le lien.
+59. **Vidéo « Guernica »** : un lien ne pose pas de problème de droits, contrairement à l’image elle-même. *Mon choix* : le lien est gardé dans la notion 06, avec une note. *Autre option* : retirer le lien.
+60. **Vel d’Hiv et Shoah** : sujets sensibles. *Mon choix* : liens gardés avec la note « à visionner avant, de préférence en classe entière » ; ils ne sont proposés qu’au TNI, jamais à l’élève seul. *Autre option* : retirer les liens.
+61. **« Un camp d’entraînement de tirailleurs sénégalais » (Lumni Enseignants)** : cet espace peut demander une connexion enseignant. *Mon choix* : lien gardé avec une note. *Autre option* : le retirer.
+62. **Extrait d’« Apocalypse » (été 1914)** : série documentaire avec des images d’archives de guerre. *Mon choix* : lien gardé avec la note « à visionner avant ». *Autre option* : le retirer.
+
+## Cas litigieux — espace enseignant (exercices 00 à 25)
+
+En attendant votre réponse, *mon choix* est appliqué.
+
+63. **Exercice 11, liste d’événements** : le manuel écrit « 9 novembre 1789 » (coup d’État de Bonaparte) et « 18 juin 1915 » (Waterloo). *Mon choix* : corrigé en 9 novembre 1799 et 18 juin 1815 dans l’exercice projeté et imprimé. *Autre option* : garder le texte du manuel (il faudra alors corriger le manuel).
+64. **Exercice 13, document « L’avènement de Bonaparte / L’Empire »** (image de votre manuel) : « le code civile » (faute), « conquiert la grande majorité de l’Europe » et « deux millions d’hommes » sont des formulations fortes. *Mon choix* : l’image est reprise telle quelle ; les corrections ne reprennent pas ces deux affirmations. *Autre option* : vous corrigez l’image et je la remplace.
+65. **Exercice 01, « Quel événement se déroule avant la prise de la Bastille ? »** : deux événements conviennent (ouverture des États généraux, serment du Jeu de paume). *Mon choix* : la correction donne les deux. *Autre option* : écrire « Quels événements… ».
+66. **Exercice 21, frise** : les questions ne disent pas quoi écrire pour la date du chemin de fer ni pour le fait de « vers 1900 ». *Mon choix* : la correction suit la frise de votre leçon (1837, ligne Paris – Saint-Germain ; vers 1900, société de masse et progrès techniques). *Autre option* : vous me donnez la réponse attendue.
+67. **Exercice 20** : le manuel titre le tableau « La Fonderie » ; son titre est « Le Laminoir » (décision de l’étape 1). *Mon choix* : la légende de l’appli (« Le Laminoir », appelé en classe « La Fonderie »). *Autre option* : —.
+68. **Exercice 12, correction de la question 4** : j’ai ajouté le lieu, la cathédrale Notre-Dame de Paris, qui n’est pas écrit sur le document. *Mon choix* : gardé entre parenthèses. *Autre option* : le retirer.
+69. **Questions à faire « dans ta tête »** (exercices 02, 05, 13, 14, 15) : au TNI et dans le PDF, elles sont affichées sous leur titre d’origine ; au TNI, leur correction s’affiche comme les autres. *Autre option* : ne pas les imprimer.
+
+## Cas litigieux — espace enseignant (exercices 30 à 75)
+
+En attendant votre réponse, *mon choix* est appliqué.
+
+70. **Exercice 62, « Guernica »** : l’œuvre est protégée (Picasso, jusqu’en 2044) et reste absente de l’appli des élèves. *Mon choix* : l’image, recadrée depuis votre manuel, est incluse seulement dans l’espace enseignant chiffré, pour un affichage en classe, avec la mention « Œuvre protégée : affichage réservé à la classe ». *Autre option* : la retirer, et projeter à la place la vidéo Lumni « Guernica » (bouton 🎬 du mode En classe).
+71. **Exercice 54** : l’affirmation à démontrer dit « victimes… nées en Seine-et-Oise », mais la plaque dit « aux instituteurs de Seine-et-Oise, aux enfants de la commune » (cas 43). *Mon choix* : affirmation raccourcie en « Cette plaque garde la mémoire des victimes de la guerre 14-18. » *Autre option* : garder votre phrase ; la correction devra dire qu’elle est en partie fausse.
+72. **Exercice 61, liste d’événements** : « 1033 » au lieu de 1933, « pologne », « 2nd guerre mondiale ». *Mon choix* : corrigé (1933, Pologne, Seconde Guerre mondiale).
+73. **Exercice 41** : la liste donne « 1885 – 1884 », et la phrase à compléter a trois trous pour « avant, après ou entre ». *Mon choix* : « 1884-1885 » ; la correction propose « en 1884-1885, après…, avant… » et accepte « entre ». *Autre option* : reformuler la phrase.
+74. **Exercice 45** : les questions passent de 1 à 4 (2 et 3 manquent dans le manuel). *Mon choix* : numérotées de 1 à 5. *Autre option* : vous me donnez les questions 2 et 3.
+75. **Exercice 34** : deux questions portent le numéro 4 dans le manuel ; la photographie n’est pas datée (cas 33). *Mon choix* : numérotation de 1 à 6 ; la correction ajoute que les Françaises votent pour la première fois en 1945.
+76. **Exercice 30, « Quel symbole Marianne porte-t-elle sur la tête ? »** : le bonnet phrygien est difficile à voir sur la carte postale (cas 31). *Mon choix* : question gardée ; la correction précise qu’on le sait grâce à la leçon. *Autre option* : retirer la question.
+77. **Exercice 73** : le manuel appelle l’affiche « L’Appel du 18 juin » ; c’est l’affiche « À tous les Français », imprimée à Londres à l’été 1940 (cas 52). *Mon choix* : la légende de l’appli.
+78. **Exercice 71, frise** : pour le jalon « 1942-1944 », la correction reprend le libellé décidé au cas 50 ; pour « Débuts de la construction européenne », elle donne 1951 (CECA) et 1957 (traités de Rome).
+79. **Exercice 61, « Le Front populaire gouverne la France ___ la guerre civile espagnole »** : le Front populaire (1936-1938) et la guerre d’Espagne (1936-1939) se chevauchent. *Mon choix* : « pendant ». *Autre option* : « au début de ».
+80. **Exercice 72** : la correction s’en tient à ce qui est visible (personnes qui lèvent les mains devant un immeuble, soldats armés), sans nommer l’unité des soldats ni imaginer la suite, comme le demande la consigne.

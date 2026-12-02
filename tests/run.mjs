@@ -16,6 +16,8 @@ import { BANDS, createRng } from '../public/js/lib.js';
 import { QCM, buildConcept, buildConceptSet } from '../public/js/content/qcm.js';
 import { NOTIONS, READY } from '../public/js/content/notions.js';
 import { buildGroups, buildSession } from '../public/js/session.js';
+import { RESSOURCES, TYPES } from '../public/js/content/ressources.js';
+import { parseSelection } from '../public/js/prof.js';
 
 let failures = 0, total = 0;
 const fail = (where, msg) => { failures++; if (failures < 60) console.error(`✗ ${where} — ${msg}`); };
@@ -190,6 +192,40 @@ for (let i = 0; i < 40; i++) {
 for (const id of Object.keys(GENS)) for (const b of BANDS) for (let i = 0; i < 30; i++) {
   const e = makeExercise(id, 1 + (i % 3), createRng(i), { len: b.id });
   ok(e && e.notion === id && (e.anyLen || e.band === b.id), `palier ${id}/${b.id}`, 'aucun exercice pour ce palier');
+}
+// Ressources complémentaires (liens du manuel, mode En classe)
+ok(RESSOURCES.length === 53 && new Set(RESSOURCES.map((r) => r.url)).size === RESSOURCES.length, 'ressources', '53 liens distincts attendus');
+for (const r of RESSOURCES) {
+  const w = `ressource ${r.url}`;
+  ok(NOTIONS.some((n) => n.id === r.notion), w, 'notion inconnue');
+  ok(/^https:\/\/[^\s"<>]+$/.test(r.url), w, 'adresse https attendue');
+  ok(TYPES[r.type] && r.titre && r.source, w, 'type, titre ou source manquant');
+  if (r.doc) ok(byDoc[r.doc]?.notion === r.notion, w, `document ${r.doc} absent ou d’une autre notion`);
+}
+for (const n of NOTIONS) ok(RESSOURCES.some((r) => r.notion === n.id), `ressources ${n.id}`, 'aucune ressource pour cette notion');
+// Espace enseignant : données privées (prive/, absentes du dépôt public) et fichiers chiffrés (public/prof/)
+ok(/^prive\/$/m.test(readFileSync(new URL('../.gitignore', import.meta.url), 'utf8')), '.gitignore', 'le dossier prive/ doit être ignoré par git');
+if (existsSync(new URL('../prive/exercices.mjs', import.meta.url))) {
+  const { EXERCICES: EX, SF: SFX } = await import('../prive/exercices.mjs');
+  ok(new Set(EX.map((e) => e.n)).size === EX.length, 'exercices du manuel', 'numéros en double');
+  for (const e of EX) {
+    const w = `exercice ${e.n}`;
+    ok(/^[0-7][0-5]$/.test(e.n) && SFX[e.sf] && e.consigne && e.docs.length && e.blocs.length, w, 'numéro, savoir-faire, consigne, documents ou questions');
+    ok(!/QCM/.test(JSON.stringify(e)), w, 'le QCM ne doit pas être repris');
+    for (const d of e.docs) {
+      if (d.app) ok(byDoc[d.app]?.notion === `0${e.n[0]}`, w, `document ${d.app} absent de l’appli ou d’une autre notion`);
+      else ok(d.legende && existsSync(new URL(`../prive/img/${d.img}`, import.meta.url)), w, `image privée ${d.img} absente ou sans légende`);
+    }
+    for (const b of e.blocs) for (const it of b.items) ok(it.q?.length > 5 && it.c?.length > 3, w, 'question ou correction vide');
+  }
+  const sel = parseSelection('00, 13 25 ; 20-21 ch1 99 x', EX);
+  ok(JSON.stringify(sel.list) === JSON.stringify(['00', '13', '25', '20', '21', '10', '11', '12', '14', '15']) && sel.unknown.join() === '99,x', 'sélection', `lecture de « 00, 13 25 ; 20-21 ch1 99 x » : ${JSON.stringify(sel)}`);
+}
+for (const f of ['exos.bin', 'manuel.bin']) {
+  const u = new URL(`../public/prof/${f}`, import.meta.url);
+  if (!existsSync(u)) continue;
+  const head = readFileSync(u).subarray(0, 4000).toString('latin1');
+  ok(!/%PDF|Consigne|consigne|Observe/.test(head), `public/prof/${f}`, 'fichier publié en clair : il doit être chiffré');
 }
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 ok(html.includes('<title>Histoire CM2</title>') && html.includes('#1f3f75'), 'index.html', 'titre ou couleur');

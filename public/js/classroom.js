@@ -1,4 +1,6 @@
 // Mode « En classe » : réglages enseignant + affichage TNI (exercices flash pour ardoises).
+import { RESSOURCES, TYPES, ressourcesOf } from './content/ressources.js';
+import { DOCS } from './content/docs.js';
 import { NOTIONS, byId } from './content/notions.js';
 import { buildGroups, buildEcritGroups } from './session.js';
 import { parasHtml } from './gen/ecrit.js';
@@ -45,6 +47,9 @@ export function mountClassSetup(ctx) {
       <div><h2>1. Notions de la séance</h2><div id="pk">${pickerHtml(selected, cfg.mode === 'qcm' ? 'concept' : 'proc')}</div>${pickerTools()}</div>
       <div id="panel"></div>
     </div>
+    <section class="panel res-panel" aria-labelledby="res-h"><h2 id="res-h">3. Ressources complémentaires</h2>
+      <p class="vnote">Les vidéos, quiz et articles de ton manuel, rangés par notion. Ils s’ouvrent dans un nouvel onglet. Pendant la séance, le bouton 🎬 (touche R) les affiche aussi, en commençant par ceux du document à l’écran.</p>
+      <div id="res"></div></section>
     <div class="actions"><button class="btn big" id="launch" disabled>▶ Lancer la séance</button>
       <button class="btn ghost" id="copy">Copier le lien de cette séance</button><span class="vnote" id="copied" aria-live="polite"></span></div>`, { title: 'En classe' });
 
@@ -105,6 +110,7 @@ export function mountClassSetup(ctx) {
     const n = selected.size;
     $('.count').textContent = n ? `${n} notion${n > 1 ? 's' : ''}` : 'Aucune notion choisie';
     $('#launch').disabled = !n;
+    $('#res').innerHTML = resSetupHtml(orderedIds(selected));
     persist();
   };
   const repick = () => { $('#pk').innerHTML = pickerHtml(selected, cfg.mode === 'qcm' ? 'concept' : 'proc'); wirePicker(app(), selected, upd); upd(); };
@@ -117,6 +123,22 @@ export function mountClassSetup(ctx) {
   });
 }
 const app = () => document.getElementById('app');
+
+// ───────────────────────── Ressources complémentaires (liens du manuel) ─────────────────────────
+const docTitre = Object.fromEntries(DOCS.map((d) => [d.id, d.titre]));
+const escR = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+function resLink(r, withDoc = true) {
+  const t = TYPES[r.type] || TYPES.video;
+  return `<li><a class="res" href="${escR(r.url)}" target="_blank" rel="noopener noreferrer">
+    <span class="res-ico" aria-hidden="true">${t.ico}</span>
+    <span class="res-t">${r.titre}<small>${t.label} · ${r.source}${withDoc && r.doc ? ` · avec « ${docTitre[r.doc] || r.doc} »` : ''}</small>${r.note ? `<em>${r.note}</em>` : ''}</span>
+    <span class="res-go" aria-hidden="true">↗</span><span class="sr-only"> (nouvel onglet)</span></a></li>`;
+}
+function resSetupHtml(ids) {
+  const groups = ids.map((id) => [id, RESSOURCES.filter((r) => r.notion === id)]).filter(([, l]) => l.length);
+  if (!groups.length) return '<p class="vnote">Choisis une notion pour voir ses ressources.</p>';
+  return groups.map(([id, l]) => `<details class="res-group"${groups.length <= 2 ? ' open' : ''}><summary><b>${byId[id].n}</b> ${byId[id].short} <small>(${l.length})</small></summary><ul class="res-list">${l.map((r) => resLink(r)).join('')}</ul></details>`).join('');
+}
 
 // ───────────────────────── Affichage TNI ─────────────────────────
 let audio = null;
@@ -148,7 +170,7 @@ function play(cfg, ctx) {
   let items = build();
   const flat = () => items.flatMap((g) => g.cards);
   const S = { reveal: 0, i: 0, state: 'question', remaining: cfg.time, total: cfg.time, timeUp: false, paused: false, method: false, endAt: 0, timer: null, wake: null };
-  let dialogOpen = false;
+  let dialogOpen = false, resOpen = false;
 
   if (cfg.fullscreen) document.documentElement.requestFullscreen?.().catch(() => {});
   navigator.wakeLock?.request('screen').then((w) => { S.wake = w; }).catch(() => {});
@@ -237,6 +259,7 @@ function play(cfg, ctx) {
 
   function draw() {
     const g = items[S.i], n = byId[g.notion], last = S.i === items.length - 1;
+    const resHere = ressourcesOf(g.notion, g.cards.flatMap((c) => String(c.tkey || '').split('+')).filter((x) => /^d\d\d-/.test(x)));
     const timed = S.total > 0 && S.state === 'question';
     const multi = g.cards.length > 1;
     const text = qcm ? '' : boardText(g.cards);
@@ -263,6 +286,7 @@ function play(cfg, ctx) {
           <button class="btn go" data-act="primary">${ecrit && S.reveal < 3 ? `Paragraphe ${'①②③'[S.reveal]} →` : last ? 'Terminer' : 'Exercice suivant →'} <kbd>Espace</kbd></button>`}
         <button class="btn ghost" data-act="next" ${last ? 'disabled' : ''} title="Passer à l'exercice suivant (→)">▶</button>
         ${g.cards.some((c) => /figure class="doc"/.test(c.texte || '')) ? '<button class="btn ghost" data-act="zoom" title="Agrandir le document (Z) — ou touchez le document">🔍</button>' : ''}
+        ${resHere.here.length + resHere.other.length ? `<button class="btn ghost" data-act="res" title="Ressources complémentaires (R)">🎬${resHere.here.length ? ` <small class="res-n">${resHere.here.length}</small>` : ''}</button>` : ''}
         <button class="btn ghost" data-act="settings" title="Réglages">⚙</button>
         <button class="btn ghost" data-act="fs" title="Plein écran (F)">⛶</button>
         <button class="btn ghost" data-act="quit" title="Quitter (Échap)">✕ Quitter</button>
@@ -271,6 +295,11 @@ function play(cfg, ctx) {
         <div class="field"><span class="lab">Temps par écran</span><div class="chips">${TIMES.map((v) => `<button type="button" class="chip" data-time="${v}" aria-pressed="${cfg.time === v}">${v ? v + ' s' : 'Sans limite'}</button>`).join('')}</div></div>
         <label class="switch"><input type="checkbox" data-t="auto" ${cfg.auto ? 'checked' : ''}> Réponse automatique à la fin du temps</label>
         <label class="switch"><input type="checkbox" data-t="sound" ${cfg.sound ? 'checked' : ''}> Signal sonore</label>
+        <div class="actions"><button class="btn" data-close>Fermer</button></div></dialog>
+      <dialog class="set resdlg" id="resdlg" aria-labelledby="res-t"><h2 id="res-t">🎬 Ressources · ${n.short}</h2>
+        ${resHere.here.length ? `<h3>Pour le document à l’écran</h3><ul class="res-list">${resHere.here.map((r) => resLink(r, false)).join('')}</ul>` : ''}
+        ${resHere.other.length ? `<h3>${resHere.here.length ? 'Autres ressources de la notion' : 'Ressources de la notion'}</h3><ul class="res-list">${resHere.other.map((r) => resLink(r)).join('')}</ul>` : ''}
+        <p class="vnote">Les liens s’ouvrent dans un nouvel onglet ; la séance reste ici.</p>
         <div class="actions"><button class="btn" data-close>Fermer</button></div></dialog>`;
     wire();
     fit();
@@ -309,7 +338,14 @@ function play(cfg, ctx) {
     }));
     $$('[data-t]', dlg).forEach((i) => i.addEventListener('change', () => { cfg[i.dataset.t] = i.checked; saveCfg(cfg); }));
     if (dialogOpen) dlg.showModal();
+    const rd = $('#resdlg');
+    if (rd) {
+      rd.addEventListener('close', () => { resOpen = false; dialogOpen = false; });
+      $('[data-close]', rd).addEventListener('click', () => rd.close());
+      if (resOpen) { dialogOpen = true; rd.showModal(); }
+    }
   }
+  function openRes() { const rd = $('#resdlg'); if (!rd) return; resOpen = true; dialogOpen = true; rd.showModal(); }
 
   function act(a) {
     if (a === 'primary') primary();
@@ -322,6 +358,7 @@ function play(cfg, ctx) {
     else if (a === 'settings') { dialogOpen = true; $('#dlg').showModal(); }
     else if (a === 'fs') toggleFs();
     else if (a === 'zoom') zoomDoc();
+    else if (a === 'res') openRes();
     else if (a === 'quit') quit();
   }
   const zoomDoc = () => { const im = document.querySelector('.fmain figure.doc img'); if (im) openZoom(im); };
@@ -358,6 +395,7 @@ function play(cfg, ctx) {
     else if ((k === 'm' || k === 'M') && S.state === 'answer') { S.method = !S.method; draw(); }
     else if (k === 'f' || k === 'F') toggleFs();
     else if (k === 'z' || k === 'Z') zoomDoc();
+    else if (k === 'r' || k === 'R') openRes();
     else if (k === 'Escape' && !document.fullscreenElement) quit();
   }
   document.addEventListener('keydown', key);

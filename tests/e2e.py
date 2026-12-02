@@ -212,6 +212,70 @@ def flow_class(page, size, mode='calcul', levels=(1, 2, 3), length='toutes'):
     ok(page.locator('.recap > div').count() >= 4, where, 'récapitulatif incomplet')
 
 
+def res_check(page, size):
+    """Ressources du manuel : listées dans les réglages En classe, et pendant la séance (bouton 🎬, touche R)."""
+    where = f'[{size}] ressources'
+    nav(page, '#classe?n=05&m=calcul&l=1,2,3&s=1&c=8&t=0&lg=explorer')
+    page.wait_for_selector('#launch')
+    links = page.locator('#res a.res')
+    ok(links.count() == 7, where, f'7 liens attendus pour la notion 05, {links.count()} affichés')
+    bad = page.evaluate("() => [...document.querySelectorAll('#res a.res')].filter((a) => a.target !== '_blank' || !/noopener/.test(a.rel) || !a.href.startsWith('https://')).length")
+    ok(bad == 0, where, f'{bad} lien(s) sans nouvel onglet / noopener / https')
+    no_overflow(page, where)
+    page.click('#launch')
+    page.wait_for_selector('.flash .fmain')
+    ok(page.locator('[data-act="res"]').count() == 1, where, 'pas de bouton 🎬 dans la séance')
+    page.keyboard.press('r')
+    page.wait_for_selector('#resdlg[open]')
+    ok(page.locator('#resdlg[open] a.res').count() == 7, where, 'la fenêtre ne liste pas les 7 ressources')
+    page.keyboard.press('ArrowRight')  # bloqué tant que la fenêtre est ouverte
+    ok(page.locator('.fcount').inner_text().startswith('1 /'), where, 'la flèche change d’écran sous la fenêtre')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(150)
+    ok(page.locator('#resdlg[open]').count() == 0 and page.locator('.flash .fmain').count() == 1, where, 'Échap ne ferme pas la fenêtre ou quitte la séance')
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(150)
+
+
+def prof_check(page, size):
+    """Espace enseignant : mot de passe, sélection, projection (question par question, correction), impression."""
+    import os
+    where = f'[{size}] espace enseignant'
+    if not os.path.exists(os.path.join(os.path.dirname(__file__), '..', 'public', 'prof', 'cle.json')):
+        print(f'  {where} : pas encore chiffré, test sauté'); return
+    nav(page, '#prof')
+    page.wait_for_selector('#pw')
+    page.fill('#pw', 'pas-le-bon-mot-de-passe'); page.click('#plogin button')
+    page.wait_for_function("document.querySelector('#pmsg').textContent.includes('incorrect')", timeout=20000)
+    page.fill('#pw', os.environ.get('PROF_MDP', 'apercu-histoire-cm2')); page.click('#plogin button')
+    try:
+        page.wait_for_selector('#pnums', timeout=20000)
+    except Exception:
+        print(f'  {where} : mot de passe de test refusé (coffre chiffré avec votre mot de passe), test sauté'); return
+    no_overflow(page, where)
+    page.click('#pclear')
+    page.fill('#pnums', '00, 13, 25, 99'); page.click('#psel button')
+    ok(page.locator('#pcart li').count() == 3, where, 'sélection « 00, 13, 25 » non prise en compte')
+    ok('99' in page.inner_text('#punk'), where, 'numéro inconnu non signalé')
+    page.click('#pplay'); page.wait_for_selector('.pplay')
+    ok(page.locator('.pql li').count() == 0, where, 'les questions doivent apparaître une par une')
+    page.keyboard.press(' '); page.wait_for_timeout(80)
+    ok(page.locator('.pql li').count() == 1, where, 'Espace n’affiche pas la première question')
+    page.keyboard.press('c'); page.wait_for_timeout(80)
+    ok(page.locator('.pcorr').count() >= 1, where, 'C n’affiche pas la correction')
+    for _ in range(3):
+        page.keyboard.press('ArrowRight'); page.keyboard.press('a'); page.keyboard.press('c'); page.wait_for_timeout(150)
+        if size == 'tni':
+            ov = page.evaluate("() => { const q = document.querySelector('.pq'), d = document.querySelector('.pdocs'); return Math.max(q.scrollHeight - q.clientHeight, d.scrollHeight - d.clientHeight, document.documentElement.scrollHeight - innerHeight); }")
+            ok(ov <= 2, where, f'défilement au TNI ({ov}px) sur l’exercice {page.inner_text(".fnotion b")}')
+    page.keyboard.press('Escape'); page.wait_for_selector('#pprint')
+    page.click('#pprint'); page.wait_for_selector('#xpaper')
+    ok(page.locator('.xex').count() == 3 and page.locator('.xpaper .pcorr').count() == 0, where, 'impression : 3 exercices, sans correction')
+    page.click('#xback'); page.wait_for_selector('#plock')
+    page.click('#plock'); page.wait_for_timeout(100)
+    nav(page, '#prof'); page.wait_for_selector('#pw')
+
+
 def zoom_check(page, size):
     """Un document s'ouvre en grand (clic ou toucher), se zoome, se ferme avec Échap ; au TNI, la touche Z."""
     where = f'[{size}] agrandir un document'
@@ -293,6 +357,8 @@ def main():
             no_overflow(page, f'[{size}] accueil')
             keyboard_and_contrast(page, size)
             zoom_check(page, size)
+            res_check(page, size)
+            prof_check(page, size)
             kinds = set()
             for nid in READY:
                 kinds |= flow_learn(page, size, nid)

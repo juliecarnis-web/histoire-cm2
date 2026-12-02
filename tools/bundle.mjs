@@ -58,6 +58,13 @@ const IMG_JS = `globalThis.__IMG = {${imgList.map((f) => `${JSON.stringify(f.rep
 const png = (rel) => `data:image/${rel.endsWith('.png') ? 'png' : 'jpeg'};base64,${readFileSync(join(PUB, rel)).toString('base64')}`;
 const lecList = readdirSync(join(PUB, 'assets/lecon')).filter((f) => /\.(png|jpg)$/.test(f));
 const LEC_JS = `globalThis.__LEC = {${lecList.map((f) => `${JSON.stringify(f)}: ${JSON.stringify(png('assets/lecon/' + f))}`).join(',\n')}};`;
+// Espace enseignant : dans l'aperçu, les fichiers chiffrés sont inclus (sauf le manuel, trop lourd). Ils restent chiffrés.
+const PROF_DIR = join(PUB, 'prof');
+let PROF_JS = '';
+try {
+  const cle = readFileSync(join(PROF_DIR, 'cle.json'), 'utf8');
+  PROF_JS = `globalThis.__PROF = {"cle.json": ${JSON.stringify(cle)}, "exos.bin": ${JSON.stringify(readFileSync(join(PROF_DIR, 'exos.bin')).toString('base64'))}};`;
+} catch { PROF_JS = 'globalThis.__PROF = {};'; }
 const js = order.map((rel) => `// ───── ${rel}\n__m[${JSON.stringify(rel)}] = (() => {\n${mods[rel].src}\nreturn { ${mods[rel].exportsList.join(', ')} };\n})();`).join('\n\n');
 
 const dataUri = (rel) => `data:image/png;base64,${readFileSync(join(PUB, rel)).toString('base64')}`;
@@ -67,7 +74,7 @@ let html = readFileSync(join(PUB, 'index.html'), 'utf8');
 html = html.replace(/^<!doctype html>/i, '<!DOCTYPE html>')
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${dataUri('assets/favicon.png')}">`)
   .replace(/<link rel="stylesheet" href="css\/style.css">\s*<link rel="stylesheet" href="css\/theme.css">/, () => `<style>\n${css}\n</style>`)
-  .replace(/<script type="module" src="js\/app.js"><\/script>/, () => `<script type="module">\nconst __m = {};\n${SLIDES_JS}\n${IMG_JS}\n${LEC_JS}\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`);
+  .replace(/<script type="module" src="js\/app.js"><\/script>/, () => `<script type="module">\nconst __m = {};\n${SLIDES_JS}\n${IMG_JS}\n${LEC_JS}\n${PROF_JS}\n${js.replace(/<\/script/gi, '<\\/script')}\n</script>`);
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist/apercu.html'), html);
 console.log(`✓ dist/apercu.html (${order.length} modules, ${Math.round(html.length / 1024)} Ko)`);

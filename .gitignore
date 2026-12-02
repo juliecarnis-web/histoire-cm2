@@ -2,3 +2,7 @@
 node_modules/
 dist/
 .tmp.driveupload/
+
+# Contenu privé de l’espace enseignant : jamais sur GitHub
+prive/
+.vercel/

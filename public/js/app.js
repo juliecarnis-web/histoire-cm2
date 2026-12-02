@@ -1,4 +1,5 @@
 // Histoire CM2 — routeur et écrans : Accueil, Apprendre, Réviser, S'entraîner.
+import { mountProf } from './prof.js';
 import { NOTIONS, byId } from './content/notions.js';
 import { DOCS } from './content/docs.js';
 import { makeModel, makeSet, makeExercise, counts, ecritPick, ecritTasks } from './gen/index.js';
@@ -325,11 +326,12 @@ const regen = (ex) => (ex.concept ? buildConcept(ex.notion, Number(ex.key.split(
 function route() {
   const path = location.hash.replace(/^#\/?/, '').split('?')[0].replace(/\/$/, '');
   $$('#nav a').forEach((a) => (a.dataset.r === path ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-  document.body.classList.remove('tni-play');
+  document.body.classList.remove('tni-play', 'printing');
   if (path === 'apprendre') learnSelect();
   else if (path === 'reviser') reviseSelect();
   else if (path === 'entrainer') trainSelect();
   else if (path === 'classe') mountClassSetup({ setView, mount, params: params() });
+  else if (path === 'prof') mountProf({ setView, mount });
   else home();
 }
 window.addEventListener('hashchange', route);
