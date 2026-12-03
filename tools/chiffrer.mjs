@@ -14,19 +14,24 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PRIV = join(ROOT, 'prive'), OUT = join(ROOT, 'public/prof');
 const ITER = 310000;
 
+// Saisie VISIBLE : sur votre ordinateur, vous voyez exactement ce qui est enregistré (un caractère perdu par le
+// terminal — touche morte ^ ¨, touche Option… — se voit tout de suite). Tapez « clear » ensuite pour effacer l'écran.
 function ask(q) {
   return new Promise((res) => {
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    rl._writeToOutput = (s) => { if (s.startsWith(q)) process.stdout.write(q); else if (s.includes('\n')) process.stdout.write('\n'); else process.stdout.write('•'); };
     rl.question(q, (a) => { rl.close(); res(a); });
   });
 }
+const count = (s) => [...s].length;
 
 let pw = process.env.MDP;
 if (!pw) {
-  pw = await ask('Mot de passe de l’espace enseignant : ');
-  const pw2 = await ask('Confirmez le mot de passe : ');
-  if (pw !== pw2) { console.error('✗ Les deux mots de passe sont différents. Rien n’a été modifié.'); process.exit(1); }
+  console.log('Le mot de passe s’affiche en clair pendant la frappe, pour que vous puissiez le vérifier.');
+  pw = await ask('Nouveau mot de passe de l’espace enseignant : ');
+  if (pw !== pw.trim()) { pw = pw.trim(); console.log('(Espaces au début ou à la fin retirées.)'); }
+  console.log(`\nMot de passe enregistré : « ${pw} »  (${count(pw)} caractères)`);
+  const ok = (await ask('Est-ce exactement le mot de passe voulu ? (o/n) : ')).trim().toLowerCase();
+  if (!['o', 'oui', 'y', 'yes'].includes(ok)) { console.error('✗ Rien n’a été modifié. Relancez « npm run chiffrer ».'); process.exit(1); }
 }
 if (!pw || pw.length < 10) { console.error('✗ Choisissez un mot de passe d’au moins 10 caractères (une phrase courte, par exemple).'); process.exit(1); }
 
@@ -48,5 +53,13 @@ writeFileSync(join(OUT, 'exos.bin'), await seal(new TextEncoder().encode(JSON.st
 let manuel = false;
 if (existsSync(join(PRIV, 'manuel.pdf'))) { writeFileSync(join(OUT, 'manuel.bin'), await seal(readFileSync(join(PRIV, 'manuel.pdf')))); manuel = true; }
 writeFileSync(join(OUT, 'cle.json'), JSON.stringify({ v: 1, iter: ITER, salt: b64(salt), check: b64(await seal(new TextEncoder().encode('histoire-cm2'))), manuel, n: exos.length }, null, 1));
+// Contrôle : on rouvre ce qui vient d'être écrit avec le mot de passe saisi.
+const m = JSON.parse(readFileSync(join(OUT, 'cle.json'), 'utf8'));
+const base2 = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+const key2 = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(m.salt, 'base64'), iterations: m.iter }, base2, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+const chk = Buffer.from(m.check, 'base64');
+await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chk.subarray(0, 12) }, key2, chk.subarray(12));
 console.log(`✓ Espace enseignant chiffré : ${exos.length} exercices${manuel ? ' + le manuel complet' : ''} → public/prof/`);
-console.log('  Prochaine étape : git add . && git commit -m "Espace enseignant" && git push');
+console.log(`✓ Contrôle réussi : ce mot de passe (${count(pw)} caractères) ouvre bien l’espace enseignant.`);
+console.log('  Notez-le maintenant dans un endroit sûr, puis tapez « clear » pour effacer l’écran.');
+console.log('  Prochaine étape : git add . && git commit -m "Nouveau mot de passe" && git push');

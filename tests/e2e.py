@@ -245,13 +245,18 @@ def prof_check(page, size):
         print(f'  {where} : pas encore chiffré, test sauté'); return
     nav(page, '#prof')
     page.wait_for_selector('#pw')
-    page.fill('#pw', 'pas-le-bon-mot-de-passe'); page.click('#plogin button')
+    page.fill('#pw', 'pas-le-bon-mot-de-passe'); page.click('#pweye')
+    ok(page.get_attribute('#pw', 'type') == 'text', where, 'le bouton 👁 n’affiche pas le mot de passe')
+    page.click('#pweye'); page.click('#pgo')
     page.wait_for_function("document.querySelector('#pmsg').textContent.includes('incorrect')", timeout=20000)
-    page.fill('#pw', os.environ.get('PROF_MDP', 'apercu-histoire-cm2')); page.click('#plogin button')
+    # Une espace tapée par erreur à la fin est tolérée ; « Rester connectée » garde l'accès après rechargement.
+    page.fill('#pw', os.environ.get('PROF_MDP', 'apercu-histoire-cm2') + ' '); page.check('#premember'); page.click('#pgo')
     try:
         page.wait_for_selector('#pnums', timeout=20000)
     except Exception:
         print(f'  {where} : mot de passe de test refusé (coffre chiffré avec votre mot de passe), test sauté'); return
+    page.reload(); page.wait_for_selector('#pnums', timeout=20000)
+    ok(page.locator('#pw').count() == 0, where, '« Rester connectée » : le mot de passe est redemandé après rechargement')
     no_overflow(page, where)
     page.click('#pclear')
     page.fill('#pnums', '00, 13, 25, 99'); page.click('#psel button')
@@ -274,6 +279,8 @@ def prof_check(page, size):
     page.click('#xback'); page.wait_for_selector('#plock')
     page.click('#plock'); page.wait_for_timeout(100)
     nav(page, '#prof'); page.wait_for_selector('#pw')
+    page.reload(); page.wait_for_selector('#pw')
+    ok(page.evaluate("() => !localStorage.getItem('cm2-histoire-prof') && !sessionStorage.getItem('cm2-histoire-prof')"), where, 'Verrouiller doit oublier le mot de passe sur cet ordinateur')
 
 
 def zoom_check(page, size):

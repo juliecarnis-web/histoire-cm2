@@ -26,25 +26,47 @@ async function meta() {
 const open = async (key, data) => new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12)));
 
 export const unlocked = () => !!KEY;
-export function lock() { KEY = null; try { sessionStorage.removeItem(SESSION); } catch { /* rien */ } }
+const stores = () => { const out = []; try { out.push(sessionStorage); } catch { /* rien */ } try { out.push(localStorage); } catch { /* rien */ } return out; };
+export function lock() { KEY = null; for (const st of stores()) { try { st.removeItem(SESSION); } catch { /* rien */ } } }
 
-/** Essaie le mot de passe. Renvoie true s'il est bon. Lève 'absent' si le coffre n'a pas encore été créé. */
-export async function unlock(password) {
-  const m = await meta();
+async function derive(password, m) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(m.salt), iterations: m.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
-  try { await open(key, b64(m.check)); } catch { return false; }
-  KEY = key;
-  try { sessionStorage.setItem(SESSION, b64s(new Uint8Array(await crypto.subtle.exportKey('raw', key)))); } catch { /* navigation privée : on redemandera */ }
-  return true;
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(m.salt), iterations: m.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
 }
-/** Reprend la clé gardée pour cet onglet (elle disparaît quand l'onglet est fermé). */
+const works = async (key, m) => { try { await open(key, b64(m.check)); return true; } catch { return false; } };
+
+/** Essaie le mot de passe (et, s'il échoue, le même sans espace au début ou à la fin). Renvoie true s'il est bon.
+ *  remember = true : la clé reste sur cet ordinateur (localStorage) ; sinon elle est oubliée à la fermeture de l'onglet.
+ *  Lève 'absent' si le coffre n'a pas encore été créé. */
+export async function unlock(password, remember = false) {
+  const m = await meta();
+  const tries = [...new Set([password, password.trim()])].filter(Boolean);
+  for (const pw of tries) {
+    const key = await derive(pw, m);
+    if (!(await works(key, m))) continue;
+    KEY = key;
+    const raw = b64s(new Uint8Array(await crypto.subtle.exportKey('raw', key)));
+    lock(); KEY = key;
+    try { (remember ? localStorage : sessionStorage).setItem(SESSION, raw); } catch { /* navigation privée : on redemandera */ }
+    return true;
+  }
+  return false;
+}
+/** Reprend la clé gardée (onglet, ou cet ordinateur si « rester connectée »). Une clé périmée (nouveau mot de passe) est effacée. */
 export async function resume() {
   if (KEY) return true;
-  let raw = null;
-  try { raw = sessionStorage.getItem(SESSION); } catch { /* rien */ }
-  if (!raw) return false;
-  try { KEY = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']); return true; } catch { return false; }
+  for (const st of stores()) {
+    let raw = null;
+    try { raw = st.getItem(SESSION); } catch { /* rien */ }
+    if (!raw) continue;
+    try {
+      const key = await crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']);
+      if (await works(key, await meta())) { KEY = key; return true; }
+    } catch { /* clé illisible */ }
+    try { st.removeItem(SESSION); } catch { /* rien */ }
+  }
+  return false;
 }
+export const remembered = () => { try { return !!localStorage.getItem(SESSION); } catch { return false; } };
 export async function readJson(name) { return JSON.parse(new TextDecoder().decode(await open(KEY, await bin(name)))); }
 export async function readBlob(name, type) { return new Blob([await open(KEY, await bin(name))], { type }); }

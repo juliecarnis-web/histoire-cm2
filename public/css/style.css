@@ -919,3 +919,11 @@ body.tni-play .site-foot, body.printing .site-foot { display: none; }
 .xmsg { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: #fff4e5; border: 1px solid #f0b36a; color: #5a3200; }
 .xmsg code { background: #fff; padding: 0 4px; border-radius: 4px; }
 .pplay .pmain.wideq { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); }
+
+.pwrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.pwrow input { margin-top: 0; flex: 1; }
+.pweye { min-width: 48px; padding: 8px 10px; }
+.pweye[aria-pressed="true"] { background: #e7f0fb; }
+.premember { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; font-weight: 600; cursor: pointer; }
+.premember input { width: 22px; height: 22px; margin: 0; flex: none; }
+.premember .vnote { font-weight: 400; margin: 0; }

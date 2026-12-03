@@ -114,12 +114,15 @@ Au TNI, le texte s’ajuste pour que tout tienne sans défilement, correction co
 Le dépôt GitHub est public : tout ce qui est dans `public/` peut être lu par n’importe qui. Le contenu de l’espace enseignant est donc **chiffré** (AES-256, clé tirée de votre mot de passe) :
 - `prive/` contient les originaux : `manuel.pdf`, `exercices.mjs` (études documentaires et corrections), `img/` (frises et textes recadrés). **Ce dossier n’est jamais envoyé sur GitHub** (il est dans `.gitignore`).
 - `npm run chiffrer` fabrique `public/prof/` (cle.json, exos.bin, manuel.bin) : ces fichiers sont publiés, mais illisibles sans le mot de passe.
-- Le mot de passe n’est écrit nulle part : ni dans le code, ni sur GitHub, ni sur Vercel. Il est oublié quand vous fermez l’onglet.
+- Le mot de passe n’est écrit nulle part : ni dans le code, ni sur GitHub, ni sur Vercel. Il est oublié quand vous fermez l’onglet, sauf si vous cochez « Rester connectée sur cet ordinateur » (à éviter sur un ordinateur partagé ; « 🔒 Verrouiller » l’oublie à nouveau).
+- Écran de connexion : 👁 affiche le mot de passe tapé, un avertissement signale la touche Verr. Maj, une espace tapée par erreur au début ou à la fin est tolérée. Si le navigateur remplit le champ tout seul (fond jaune, petite clé), vérifiez avec 👁 que c’est le bon mot de passe, puis mettez à jour celui qu’il a enregistré.
 
 **Première mise en place** (une seule fois, dans le terminal de VS Code, dans le dossier du projet) :
 1. Vérifiez que Node est installé : `node -v` doit afficher v18 ou plus. Sinon, installez la version « LTS » depuis nodejs.org.
-2. `npm run chiffrer` : tapez votre mot de passe (au moins 10 caractères ; une petite phrase est idéale), deux fois. Chaque caractère tapé s’affiche sous forme de point (•) : le mot de passe reste caché.
+2. `npm run chiffrer` : tapez votre mot de passe (au moins 10 caractères ; une petite phrase est idéale). **Il s’affiche en clair** pendant la frappe, avec son nombre de caractères, pour que vous voyiez exactement ce qui est enregistré ; répondez `o` s’il est exact. Le script vérifie ensuite lui-même que ce mot de passe ouvre bien l’espace. Notez-le, puis tapez `clear` pour effacer l’écran.
 3. `git add .`, puis `git commit -m "Espace enseignant"`, puis `git push`.
+
+**Vérifier un mot de passe** : `npm run verifier` vous dit si un mot de passe ouvre la version chiffrée de votre dossier, et si cette version est bien celle envoyée sur GitHub (donc celle du site).
 
 **Changer de mot de passe, ou après une mise à jour des exercices** : relancez `npm run chiffrer`, puis `git add .`, `git commit`, `git push`. Si vous oubliez le mot de passe, rien n’est perdu : les originaux sont dans `prive/`, il suffit de rechiffrer avec un nouveau mot de passe.
 
