@@ -1,3 +1,4 @@
+@font-face { font-family: 'Cahier Playwrite'; src: url('../fonts/PlaywriteFRModerne-VariableFont_wght.ttf') format('truetype'); font-weight: 100 400; font-style: normal; font-display: block; }
 /* Histoire CM2 (même charte que « Étude de la langue CM2 », « Orthographe CM2 » et « Lecture-compréhension CM2 ») — charte commune à la famille d’applications (claire, sobre, attractive).
    La couleur de la matière et le logo sont dans css/theme.css (seul fichier à changer d'une matière à l'autre).
    Titres, consignes et exemples en cursive ; leçons en texte aéré. */
@@ -927,3 +928,76 @@ body.tni-play .site-foot, body.printing .site-foot { display: none; }
 .premember { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 4px; font-weight: 600; cursor: pointer; }
 .premember input { width: 22px; height: 22px; margin: 0; flex: none; }
 .premember .vnote { font-weight: 400; margin: 0; }
+
+/* ───── Fiches A4 portrait avec correction au verso (page qui suit l'exercice) ───── */
+.xsheet + .xsheet.xbreak { break-before: page; page-break-before: always; }
+.perpage .xsheet .xex { border-bottom: 0; }
+.xex.xlong { break-inside: auto; page-break-inside: auto; }
+.xcorr .xcl { margin: 6px 0 0; padding-left: 1.4em; }
+.xcorr .xcl.single { list-style: none; padding-left: 0; }
+.xcorr .xcl li { margin: 0 0 8px; }
+.xcorr .xq { display: block; color: #555555; font-size: 10pt; }
+.xcorr .xc { display: block; font-size: 11pt; }
+
+/* ───── Banque d'exercices (BEX) : A4 paysage, un exercice par feuille, correction au verso en cursive bleue sur Seyès ───── */
+.xpaper.bex { background: none; box-shadow: none; padding: 0; max-width: none; width: 297mm; margin: 18px auto; }
+.bsheet { width: 297mm; height: 209mm; box-sizing: border-box; padding: 10mm; overflow: hidden; background-color: #ffffff; color: #111111;
+  display: flex; flex-direction: column; break-after: page; page-break-after: always; box-shadow: 0 2px 16px rgba(15, 30, 70, .15); margin: 0 0 18px; }
+.bsheet:last-child { break-after: auto; page-break-after: auto; }
+.btop { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #1f3f75; padding-bottom: 3mm; margin-bottom: 4mm; flex: none; font-size: 12pt; }
+.btop b { color: #1f3f75; font-size: 14pt; }
+.btop .bsub { color: #444444; min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btop .bsf { margin-left: auto; color: #1f3f75; font-weight: 700; text-transform: uppercase; font-size: 10pt; letter-spacing: .03em; }
+.btop .bnum { background-color: #1f3f75; color: #ffffff; font-weight: 700; border-radius: 6px; padding: 1px 10px; font-size: 16pt; }
+.bverso .btop .bnum { margin-left: auto; }
+.btop .bch { color: #555555; font-style: italic; font-size: 10pt; }
+.logo-img { display: block; object-fit: contain; flex: none; }
+.bverso .btop { border-bottom-color: #7d84c4; margin-bottom: 2mm; }
+/* Recto : documents (gauche ou haut) et questions ; ×1 = 14 pt. */
+.bbody { flex: 1; min-height: 0; overflow: hidden; }
+.bgrid { display: grid; height: 100%; gap: 6mm; grid-template-columns: minmax(0, 60fr) minmax(0, 40fr); }
+.bgrid[data-mode="top"] { grid-template-columns: minmax(0, 1fr); }
+.bdocs { --dh: 150mm; min-height: 0; min-width: 0; overflow: hidden; display: grid; gap: 4mm; align-content: center; justify-items: center; }
+.bdocs[data-arr="row"] { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center; }
+.bdocs[data-arr="col"] { grid-auto-flow: row; }
+.bdocs[data-arr="grid"] { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.bdocs .pdoc { margin: 0; display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 0; }
+.bsheet .bdocs figure.doc img { display: block; max-width: 100%; max-height: var(--dh); width: auto; height: auto; object-fit: contain; border: 0; box-shadow: none; border-radius: 0; background: #ffffff; }
+.bsheet .bdocs figure.doc figcaption { font-size: 14pt; color: #333333; text-align: center; margin-top: 1.5mm; line-height: 1.3; max-width: 100%; }
+.bq { --bz: 1; min-height: 0; min-width: 0; overflow: hidden; font-size: calc(14pt * var(--bz)); line-height: 1.35; }
+.bq .xcons { font-weight: 700; margin: 0 0 .45em; }
+.bq .xbt { font-size: 1em; font-style: italic; color: #333333; margin: .5em 0 .2em; }
+.bq .xql { margin: 0 0 .2em; padding-left: 1.5em; }
+.bq .xql li { margin: 0 0 .3em; }
+.bq .xql.single { list-style: none; padding-left: 0; }
+.bq .xql.mental li { font-style: italic; color: #333333; }
+.bq .xaide { font-size: 1em; margin-top: .5em; padding: .25em .5em; border: 1px dashed #5f7aa3; border-radius: 6px; }
+.bq .xlines { margin-top: 2mm; }
+.bq .xline { height: 9mm; border-bottom: 1px solid #8a96a8; }
+/* Verso : papier Seyès (SVG) et ce que l'élève écrit dans son cahier, en cursive scolaire bleue, une ligne tous les 8 mm. */
+.bseyes { position: relative; width: 277mm; height: 170mm; flex: none; overflow: hidden; background-color: #ffffff; }
+.bsvg { position: absolute; left: 0; top: 0; display: block; }
+.btext { --z: 1; --zn: 1; --zt: 1; --marge: 24mm; position: relative; box-sizing: border-box; height: 100%; overflow: hidden;
+  padding: 0 calc(5mm * var(--zn)) 0 calc(var(--marge) + 3mm * var(--zn)); font-family: 'Cahier Playwrite', var(--f-title); color: #1d3fa6;
+  font-size: calc(var(--seyes-fs, 4.6mm) * var(--z)); line-height: calc(8mm * var(--z)); font-weight: 400; overflow-wrap: break-word; }
+.btext .bline { margin: 0; }
+.btext sup { font-size: .62em; line-height: 0; vertical-align: .55em; }
+.btext .bno { display: inline-block; box-sizing: border-box; font-size: calc(var(--seyes-fs, 4.6mm) * var(--zn)); line-height: 1;
+  width: calc(var(--marge) - 3mm * var(--zn)); margin-left: calc(0mm - var(--marge) - 1mm * var(--zn)); margin-right: calc(4mm * var(--zn));
+  padding-right: calc(1.5mm * var(--zn)); text-align: right; vertical-align: baseline; }
+.btext .btitre { color: #c62828; text-decoration: underline; text-decoration-color: #c62828; text-decoration-thickness: calc(.3mm * var(--zt)); text-underline-offset: calc(1mm * var(--zn)); }
+.btext b, .btext i, .btext em { font-weight: 400; font-style: normal; color: #1d3fa6; }
+.btext .bprobe { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+@media print {
+  body.print-bex main#app { padding: 0 !important; max-width: none !important; }
+  .xpaper.bex { margin: 0; width: auto; zoom: 1 !important; }
+  .bsheet { box-shadow: none; margin: 0; }
+  .bsvg, .btop .bnum, .btext, .btext .btitre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.btext .bcolw { white-space: nowrap; }
+.btext .bcol { display: inline-block; width: calc(40mm * var(--zn)); height: calc(4mm * var(--zn)); vertical-align: middle; margin: 0 .25em; }
+@media print { .btext .bcol { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+
+/* Écran de fin En classe : le récapitulatif défile sur un écran peu haut ; les boutons restent atteignables. */
+.flash.fend { height: auto; min-height: 100dvh; overflow: visible; }
+.flash.fend .fctrl { position: sticky; bottom: 0; z-index: 5; background: var(--paper); box-shadow: 0 -6px 14px rgba(0,0,0,.06); }

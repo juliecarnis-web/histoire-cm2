@@ -92,7 +92,7 @@ function loginView(ctx, msg = '') {
 
 function homeView(ctx) {
   const all = DATA.EXERCICES;
-  const cfg = { sel: [], order: 'sel', layout: 'suite', lines: true, ...store.getPref('profCfg', {}) };
+  const cfg = { sel: [], order: 'sel', layout: 'suite', lines: true, corr: false, ...store.getPref('profCfg', {}) };
   cfg.sel = cfg.sel.filter((n) => all.some((e) => e.n === n));
   const save = () => store.setPref('profCfg', cfg);
   const chaps = [...new Set(all.map((e) => chapOf(e.n)))];
@@ -158,7 +158,6 @@ function homeView(ctx) {
 // ───────────────────────── Projection au TNI ─────────────────────────
 function play(ctx, list) {
   const S = { i: 0, shown: 0, corr: false };
-  document.body.classList.add('tni-play');
   const total = () => flat(list[S.i]).length;
   function draw() {
     const ex = list[S.i], items = flat(ex), last = S.i === list.length - 1;
@@ -210,7 +209,7 @@ function play(ctx, list) {
     q.style.overflowY = 'hidden';
     const okQ = (z) => { qi.style.setProperty('--pz', z); return q.scrollHeight <= q.clientHeight + 1; };
     qi.style.setProperty('--pz', 1);
-    const base = parseFloat(getComputedStyle(qi).fontSize) || 20;
+    const base = Math.min(parseFloat(getComputedStyle(qi).fontSize) || 20, ...[...qi.querySelectorAll('li, p, .pcorr')].map((e) => parseFloat(getComputedStyle(e).fontSize) || 99));
     let a = Math.max(0.55, 16 / base), b = 1.6;
     if (okQ(b)) return;
     if (!okQ(a)) { q.style.overflowY = 'auto'; return; }
@@ -244,49 +243,243 @@ function play(ctx, list) {
   }
   let t = 0; const refit = () => { clearTimeout(t); t = setTimeout(fit, 80); };
   function cleanup() { document.removeEventListener('keydown', key); window.removeEventListener('resize', refit); document.body.classList.remove('tni-play'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
-  function quit() { cleanup(); homeView(ctx); }
+  function quit() { cleanup(); ctx.mount(null); homeView(ctx); }
+  // Monter d'abord (ce qui nettoie l'ancienne séance), puis poser la classe et les écouteurs.
+  ctx.mount({ destroy: cleanup });
+  document.body.classList.add('tni-play');
   document.addEventListener('keydown', key);
   window.addEventListener('resize', refit);
-  ctx.mount({ destroy: cleanup });
   document.title = 'Exercices du manuel · Histoire CM2';
   draw();
 }
 
-// ───────────────────────── PDF prêt à imprimer (sans correction) ─────────────────────────
+// ───────────────────────── Typographie française ─────────────────────────
+// Espace insécable avant ? ! ; : et dans les guillemets, apostrophe courbe, ᵉ / er en exposant, milliers séparés par une
+// espace insécable. Ne touche qu'au texte, jamais aux balises.
+export function typo(html) {
+  return String(html).split(/(<[^>]*>)/).map((t) => {
+    if (t.startsWith('<')) return t;
+    return t
+      .replace(/'/g, '\u2019')
+      .replace(/[ \u00a0\u202f]+([?!;:\u00bb])/g, '\u00a0$1')
+      .replace(/\u00ab[ \u00a0\u202f]*/g, '\u00ab\u00a0')
+      .replace(/([^\s\u00a0\u202f(\u00ab>])([?!;])(?=[\s<]|$)/g, '$1\u00a0$2')
+      .replace(/(\d) (?=\d{3}\b)/g, '$1\u00a0')
+      .replace(/(\d) ?%/g, '$1\u00a0%')
+      .replace(/\b1er\b/g, '1<sup>er</sup>');
+  }).join('');
+}
+// Au verso (cursive) : les lettres en exposant deviennent de vrais exposants (la police cursive n'a pas « ᵉ »).
+const sup = (html) => html.replace(/ᵉʳ/g, '<sup>er</sup>').replace(/ᵉ/g, '<sup>e</sup>');
+
+// ───────────────────────── PDF prêt à imprimer ─────────────────────────
 // L'aperçu publié sur claude.ai s'affiche dans un cadre protégé qui interdit l'impression : on le signale.
 const framed = () => { try { return !!globalThis.__PROF && window.top !== window; } catch { return true; } };
 const BLOCKED = '<b>L’impression est bloquée dans l’aperçu de claude.ai</b> (protection de l’aperçu). Sur votre site, ce bouton ouvre la fenêtre d’impression. Pour essayer avant de publier : dans le terminal de VS Code, <code>npm start</code>, puis ouvrez l’adresse affichée suivie de <code>#prof</code>.';
-function printView(ctx, list, cfg, save) {
+const PAGE_PX = 257 * 96 / 25.4; // hauteur utile d'une page A4 portrait, en pixels CSS
+const notionTitle = (ex) => byId[chapOf(ex.n)]?.title ?? byId[chapOf(ex.n)]?.short ?? '';
+
+// ───── Banque d'exercices (BEX) : A4 paysage, un exercice par feuille, correction au verso en cursive bleue sur Seyès
+const MM = 96 / 25.4; // pixels CSS par millimètre
+const SEYES = { w: 277, h: 170, big: 8, small: 2, marge: 24, margeMax: 32 }; // zone Seyès du verso (mm), au zoom ×1
+export const ZOOMS = [4, 3.5, 3, 2.5, 2, 1.75, 1.5, 1.25, 1];
+const DPI_MIN = 150; // une image n'est jamais affichée à moins de 150 points par pouce (sinon elle devient floue)
+const margeOf = (z) => Math.min(SEYES.marge * z, SEYES.margeMax);
+// Papier Seyès en SVG (et non en fond CSS) : il s'imprime même quand le navigateur n'imprime pas les fonds.
+function seyesSvg(z = 1) {
+  const { w, h } = SEYES, big = SEYES.big * z, small = SEYES.small * z, marge = margeOf(z), t = Math.min(z, 2.5);
+  const r = (v) => Math.round(v * 1000) / 1000;
+  let l = '';
+  for (let k = 1; k * small < h; k++) if (k % 4) l += `<line x1="0" y1="${r(k * small)}" x2="${w}" y2="${r(k * small)}" stroke="#c6cdea" stroke-width="${r(0.12 * t)}"/>`;
+  for (let x = marge + big; x < w; x += big) l += `<line x1="${r(x)}" y1="0" x2="${r(x)}" y2="${h}" stroke="#c6cdea" stroke-width="${r(0.12 * t)}"/>`;
+  for (let k = 1; k * big < h; k++) l += `<line class="bmain" x1="0" y1="${r(k * big)}" x2="${w}" y2="${r(k * big)}" stroke="#7d84c4" stroke-width="${r(0.25 * t)}"/>`;
+  l += `<line x1="${r(marge)}" y1="0" x2="${r(marge)}" y2="${h}" stroke="#d9403a" stroke-width="${r(0.35 * t)}"/>`;
+  return `<svg class="bsvg" viewBox="0 0 ${w} ${h}" width="${w}mm" height="${h}mm" aria-hidden="true"><rect width="${w}" height="${h}" fill="#ffffff"/>${l}</svg>`;
+}
+// Ce que l'élève écrit dans son cahier pour une question : it.cahier (texte, ou liste de lignes) s'il existe, sinon la correction.
+// Les questions « dans ta tête » (bloc mental) ne s'écrivent pas : elles sont exclues du verso.
+export function cahierLines(ex) {
+  const out = [];
+  ex.blocs.forEach((b) => {
+    if (b.mental) return;
+    b.items.forEach((it, k) => {
+      const src = it.cahier ?? it.c;
+      const lines = Array.isArray(src) ? src : [src];
+      lines.forEach((l, j) => out.push({ no: b.items.length > 1 && j === 0 ? String(k + 1) : '', html: typeof l === 'object' ? colorie(l) : sup(typo(l)) }));
+    });
+  });
+  return out;
+}
+// Coloriage d'une période sur la frise : au verso, l'élève colorie vraiment. { colorie: [1880, 1914], couleur: 'bleu' } donne
+// « Je colorie la période : 1880 ▬ 1914 », avec une bande coloriée entre les deux dates (SVG, traits pleins : elle s'imprime).
+const COULEURS = { bleu: '#4a7fd4', rouge: '#e0533d', vert: '#3f9a54', jaune: '#f2c230', orange: '#f29a30' };
+function colorie({ colorie: [a, b], couleur = 'orange' }) {
+  const c = COULEURS[couleur] || couleur;
+  const band = `<svg class="bcol" viewBox="0 0 40 4" aria-hidden="true"><line x1="0" y1="2" x2="40" y2="2" stroke="#1d3fa6" stroke-width=".35"/><line x1="6" y1=".4" x2="6" y2="3.6" stroke="#1d3fa6" stroke-width=".35"/><line x1="34" y1=".4" x2="34" y2="3.6" stroke="#1d3fa6" stroke-width=".35"/><rect x="6" y=".9" width="28" height="2.2" fill="${c}" stroke="#1d3fa6" stroke-width=".3"/></svg>`;
+  return typo(`Je colorie la période : <span class="bcolw">${a} ${band} ${b}</span>`);
+}
+// Titre écrit en rouge sur la première ligne : « Histoire : titre de la leçon (n°) ».
+export const titreCahier = (ex) => `Histoire : ${notionTitle(ex)} (${ex.n})`;
+
+function setZoom(v, z) {
+  const t = v.querySelector('.btext');
+  v.dataset.z = String(z);
+  t.style.setProperty('--z', z);
+  t.style.setProperty('--zn', Math.min(z, 2));
+  t.style.setProperty('--zt', Math.min(z, 2.5));
+  t.style.setProperty('--marge', `${margeOf(z)}mm`);
+  t.style.paddingTop = '0px';
+}
+// Mise en page de tous les versos, par lots (×4, puis seules celles qui débordent essaient le cran suivant…).
+// La première ligne est posée sur une grande ligne du Seyès ; toutes les lignes font 8 mm × z.
+function layoutVersos(root) {
+  const versos = [...root.querySelectorAll('.bverso')];
+  let pending = versos;
+  for (const z of ZOOMS) {
+    if (!pending.length) break;
+    pending.forEach((v) => setZoom(v, z));
+    const probes = pending.map((v) => { const p = document.createElement('span'); p.className = 'bprobe'; v.querySelector('.btext .bline').prepend(p); return p; });
+    const bases = pending.map((v, k) => probes[k].getBoundingClientRect().top - v.querySelector('.btext').getBoundingClientRect().top);
+    probes.forEach((p) => p.remove());
+    pending.forEach((v, k) => { const target = (z >= 2 ? 1 : 2) * SEYES.big * z * MM; v.querySelector('.btext').style.paddingTop = `${Math.max(0, target - bases[k])}px`; });
+    const fits = pending.map((v) => { const t = v.querySelector('.btext'); return t.scrollHeight <= t.clientHeight + 1 && t.scrollWidth <= t.clientWidth + 1; });
+    pending = z === ZOOMS.at(-1) ? [] : pending.filter((_, k) => !fits[k]);
+  }
+  versos.forEach((v) => { if (v.dataset.svgz !== v.dataset.z) { v.querySelector('.bsvg').outerHTML = seyesSvg(Number(v.dataset.z)); v.dataset.svgz = v.dataset.z; } });
+  return versos.filter((v) => { const t = v.querySelector('.btext'); return t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1; }).map((v) => v.dataset.c);
+}
+// Recto : le document le plus grand possible, le texte le plus gros possible (jamais sous 14 pt), sans débordement.
+// On essaie plusieurs partages de la feuille (document à gauche, ou en haut pour une frise ou un document très large)
+// et plusieurs dispositions des documents ; on garde celle où les documents sont les plus grands, puis on grossit le texte.
+const RECTO_SPLITS = { side: [62, 56, 50, 44, 38], top: [58, 50, 42, 34] };
+function fitRecto(root) {
+  const over = [];
+  root.querySelectorAll('.brecto').forEach((r) => {
+    const box = r.querySelector('.bbody'), g = r.querySelector('.bgrid'), q = r.querySelector('.bq'), d = r.querySelector('.bdocs');
+    const imgs = [...d.querySelectorAll('img')];
+    // Plafond de netteté : taille naturelle de l'image à 150 points par pouce.
+    imgs.forEach((im) => { if (im.naturalWidth) { im.style.maxWidth = `min(100%, ${(im.naturalWidth / DPI_MIN * 25.4).toFixed(1)}mm)`; } });
+    const L = q.querySelector('.xlines'); if (L) L.innerHTML = '';
+    const fits = () => box.scrollHeight <= box.clientHeight + 1 && box.scrollWidth <= box.clientWidth + 1
+      && q.scrollHeight <= q.clientHeight + 1 && q.scrollWidth <= q.clientWidth + 1 && d.scrollHeight <= d.clientHeight + 1 && d.scrollWidth <= d.clientWidth + 1;
+    const area = () => imgs.reduce((s, im) => { const b = im.getBoundingClientRect(); return s + b.width * b.height; }, 0);
+    // Taille du texte : la plus grande qui tient (×1 = 14 pt, jusqu'à ×1,6).
+    const setZ = (z) => q.style.setProperty('--bz', z);
+    const bestZ = () => { let a = 1, b = 1.6; setZ(b); if (fits()) return b; setZ(a); if (!fits()) return 0; for (let k = 0; k < 8; k++) { const m = (a + b) / 2; setZ(m); if (fits()) a = m; else b = m; } setZ(a); return a; };
+    // Hauteur maximale des images : la plus grande qui tient, à texte minimal (puis on regrossit le texte).
+    const setH = (h) => d.style.setProperty('--dh', `${h}px`);
+    const tryCfg = (mode, sp, arr) => {
+      g.dataset.mode = mode; d.dataset.arr = arr;
+      if (mode === 'side') { g.style.gridTemplateColumns = `minmax(0, ${sp}fr) minmax(0, ${100 - sp}fr)`; g.style.gridTemplateRows = ''; }
+      else { g.style.gridTemplateRows = `minmax(0, ${sp}fr) minmax(0, ${100 - sp}fr)`; g.style.gridTemplateColumns = ''; }
+      setZ(1);
+      let lo = 40, hi = d.clientHeight || 400; setH(hi);
+      if (!fits()) { for (let k = 0; k < 9; k++) { const m = (lo + hi) / 2; setH(m); if (fits()) lo = m; else hi = m; } setH(lo); }
+      if (!fits()) return null;
+      return { mode, sp, arr, area: area() };
+    };
+    const n = imgs.length, wide = imgs.length && imgs.every((im) => im.naturalWidth / Math.max(1, im.naturalHeight) > 2.1);
+    const modes = wide || r.dataset.frise ? ['top', 'side'] : ['side', 'top'];
+    const arrs = n >= 3 ? ['col', 'row', 'grid'] : n === 2 ? ['col', 'row'] : ['one'];
+    let best = null;
+    for (const mode of modes) for (const sp of RECTO_SPLITS[mode]) for (const arr of arrs) {
+      const c = tryCfg(mode, sp, arr);
+      if (c && (!best || c.area > best.area * 1.03)) best = c;
+    }
+    if (!best) { over.push(r.dataset.n); tryCfg(modes[0], RECTO_SPLITS[modes[0]].at(-1), arrs[0]); return; }
+    tryCfg(best.mode, best.sp, best.arr);
+    r.dataset.mode = best.mode; r.dataset.z = String(bestZ());
+    // Lignes pour répondre au crayon dans la place qui reste (au plus 12), sauf pour les questions « dans ta tête » seules.
+    if (L) { while (fits() && L.children.length < 12) L.insertAdjacentHTML('beforeend', '<div class="xline"></div>'); if (!fits() && L.lastElementChild) L.lastElementChild.remove(); }
+    if (!fits()) over.push(r.dataset.n);
+  });
+  return over;
+}
+
+export function printView(ctx, list, cfg, save) {
   const today = new Date().toLocaleDateString('fr-FR');
-  const exHtml = (ex) => {
-    const blocs = ex.blocs.map((b) => `${b.titre ? `<p class="xbt">${b.titre}</p>` : ''}<ol class="xql${b.mental ? ' mental' : ''}${b.items.length === 1 ? ' single' : ''}">${b.items.map((it) => `<li>${it.q}</li>`).join('')}</ol>`).join('');
-    return `<article class="xex">
-      <header class="xh"><span class="xn">${ex.n}</span><span class="xsf">${sfLabel(ex)}</span><span class="xch">${byId[chapOf(ex.n)]?.title ?? byId[chapOf(ex.n)]?.short ?? ''}</span></header>
-      <p class="xcons">${ex.consigne}</p>
+  const bex = cfg.layout === 'bex';
+  const blocsHtml = (ex) => ex.blocs.map((b) => `${b.titre ? `<p class="xbt">${typo(b.titre)}</p>` : ''}<ol class="xql${b.mental ? ' mental' : ''}${b.items.length === 1 ? ' single' : ''}">${b.items.map((it) => `<li>${typo(it.q)}</li>`).join('')}</ol>`).join('');
+  const aideHtml = (ex) => (ex.aide ? `<div class="xaide"><b>${typo(ex.aide.titre)} :</b> ${typo(ex.aide.texte)}</div>` : '');
+  const exHtml = (ex) => `<article class="xex" data-n="${ex.n}">
+      <header class="xh"><span class="xn">${ex.n}</span><span class="xsf">${sfLabel(ex)}</span><span class="xch">${esc(notionTitle(ex))}</span></header>
+      <p class="xcons">${typo(ex.consigne)}</p>
       <div class="xdocs n${ex.docs.length}">${docsHtml(ex)}</div>
-      ${blocs}
-      ${ex.aide ? `<div class="xaide"><b>${ex.aide.titre} :</b> ${ex.aide.texte}</div>` : ''}
+      ${blocsHtml(ex)}${aideHtml(ex)}
       ${cfg.lines ? `<div class="xlines" aria-hidden="true">${'<span></span>'.repeat(5)}</div>` : ''}
     </article>`;
-  };
+  // Correction (A4 portrait, page qui suit l'exercice) : la correction de l'enseignante, question par question.
+  const corrHtml = (ex) => `<article class="xex xcorr" data-c="${ex.n}"><header class="xh"><span class="xn">${ex.n}</span><span class="xsf">Correction</span><span class="xch">${esc(notionTitle(ex))}</span></header>
+      ${ex.blocs.map((b) => `${b.titre ? `<p class="xbt">${typo(b.titre)}</p>` : ''}<ol class="xcl${b.items.length === 1 ? ' single' : ''}">${b.items.map((it) => `<li><span class="xq">${typo(it.q)}</span><span class="xc">${typo(it.c)}</span></li>`).join('')}</ol>`).join('')}</article>`;
+  const logo = (w, h) => `<img class="logo-img" src="${logoSrc()}" alt="" width="${w}" height="${h}" style="width:${w}px;height:${h}px;max-width:${w}px;max-height:${h}px">`;
+  const head = () => `<header class="xtop">${logo(54, 40)}<div><b>Histoire CM2</b><span>Exercices du manuel</span></div><div class="xname">Prénom : ____________________ &nbsp; Date : ____________</div></header>`;
+  const isFrise = (ex) => ex.sf === 'situer' && ex.docs.some((d) => d.img && /frise/.test(d.legende || d.img));
+  const bexRecto = (ex) => `<section class="bsheet brecto" data-n="${ex.n}"${isFrise(ex) ? ' data-frise="1"' : ''}>
+      <header class="btop">${logo(46, 34)}<b>Histoire CM2</b><span class="bsub">Banque d’exercices · ${esc(notionTitle(ex))}</span><span class="bsf">${sfLabel(ex)}</span><span class="bnum">${ex.n}</span></header>
+      <div class="bbody"><div class="bgrid">
+        <div class="bdocs n${ex.docs.length}">${docsHtml(ex)}</div>
+        <div class="bq"><p class="xcons">${typo(ex.consigne)}</p>${blocsHtml(ex)}${aideHtml(ex)}${cfg.lines ? '<div class="xlines" aria-hidden="true"></div>' : ''}</div>
+      </div></div>
+    </section>`;
+  const bexVerso = (ex) => `<section class="bsheet bverso" data-c="${ex.n}">
+      <header class="btop"><span class="bsub">Correction de l’exercice</span><span class="bnum">${ex.n}</span><span class="bch">${esc(notionTitle(ex))}</span></header>
+      <div class="bseyes">${seyesSvg()}<div class="btext"><p class="bline btitre">${typo(esc(titreCahier(ex)))}</p>${cahierLines(ex).map((l) => `<p class="bline">${l.no ? `<span class="bno">${l.no}.</span>` : ''}${l.html}</p>`).join('')}</div></div>
+    </section>`;
+  const body = bex
+    ? list.map((ex) => bexRecto(ex) + bexVerso(ex)).join('')
+    : cfg.corr
+      ? list.map((ex, k) => `<section class="xsheet${k ? ' xbreak' : ''}">${head()}${exHtml(ex)}</section><section class="xsheet xbreak xverso">${corrHtml(ex)}</section>`).join('')
+      : `<section class="xsheet">${head()}${list.map(exHtml).join('')}</section>`;
+  const lay = bex ? 'bex' : cfg.corr ? 'page' : cfg.layout;
   ctx.setView(`<div class="no-print pbar">
       <h1>Aperçu avant impression</h1>
-      <p class="lead">${list.length} exercice${list.length > 1 ? 's' : ''} : ${list.map((e) => e.n).join(', ')}. Sans correction.</p>
-      <div class="field"><span class="lab">Mise en page</span><div class="chips"><button type="button" class="chip" data-g="layout" data-v="suite">À la suite (sans couper un exercice)</button><button type="button" class="chip" data-g="layout" data-v="page">Un exercice par page</button></div></div>
-      <label class="switch"><input type="checkbox" id="xlines" ${cfg.lines ? 'checked' : ''}> Lignes pour répondre sous chaque exercice</label>
+      <p class="lead">${list.length} exercice${list.length > 1 ? 's' : ''} : ${list.map((e) => e.n).join(', ')}.</p>
+      <div class="field"><span class="lab">Mise en page</span><div class="chips">
+        <button type="button" class="chip" data-g="layout" data-v="suite"${cfg.corr && !bex ? ' disabled' : ''}>Fiche A4 portrait : à la suite (sans couper un exercice)</button>
+        <button type="button" class="chip" data-g="layout" data-v="page">Fiche A4 portrait : un exercice par page</button>
+        <button type="button" class="chip" data-g="layout" data-v="bex">Banque d’exercices (BEX) : A4 paysage, correction au verso</button></div></div>
+      <label class="switch"><input type="checkbox" id="xlines" ${cfg.lines ? 'checked' : ''}> Lignes pour répondre${bex ? ' (dans la place qui reste au recto)' : ' sous chaque exercice'}</label>
+      ${bex ? '' : `<label class="switch"><input type="checkbox" id="xcorr" ${cfg.corr ? 'checked' : ''}> Ajouter la correction au verso (sur la page qui suit chaque exercice)</label>`}
+      ${bex ? '<p class="vnote"><b>Banque d’exercices</b> : chaque exercice en grand sur une page A4 paysage ; au verso, ce que l’élève écrit dans son cahier, en cursive bleue sur papier Seyès. Les questions « dans ta tête » n’y figurent pas. Imprimez en <b>recto verso, retournement sur le bord court</b>, orientation « Paysage ».</p><p class="xmsg" id="xover" hidden></p>'
+        : cfg.corr ? '<p class="vnote">Imprimez en <b>recto verso</b> : chaque exercice est au recto, sa correction au verso.</p><p class="xmsg" id="xover" hidden></p>' : '<p class="vnote">Sans correction.</p>'}
       <div class="actions"><button class="btn big" id="xprint">🖨 Imprimer / Enregistrer en PDF</button><button class="btn ghost" id="xback">← Retour</button></div>
       <p class="vnote">Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme imprimante pour obtenir le fichier.</p>
       <p class="xmsg" id="xmsg" role="alert"${framed() ? '' : ' hidden'}>${framed() ? BLOCKED : ''}</p>
     </div>
-    <div class="xpaper ${cfg.layout === 'page' ? 'perpage' : ''}" id="xpaper">
-      <header class="xtop"><span class="logo" aria-hidden="true"></span><div><b>Histoire CM2</b><span>Exercices du manuel</span></div><div class="xname">Prénom : ____________________ &nbsp; Date : ____________</div></header>
-      ${list.map(exHtml).join('')}
-      <p class="xfoot">Histoire CM2 · ${today}</p>
-    </div>`, { title: 'Impression' });
+    <div class="xpaper ${bex ? 'bex' : cfg.corr || cfg.layout === 'page' ? 'perpage' : ''}" id="xpaper">${body}${bex ? '' : `<p class="xfoot">Histoire CM2 · ${today}</p>`}</div>`, { title: 'Impression' });
+  ctx.mount(null);
   document.body.classList.add('printing');
+  document.body.classList.toggle('print-bex', bex);
+  let ps = document.getElementById('xpagesize');
+  if (!ps) { ps = document.createElement('style'); ps.id = 'xpagesize'; document.head.append(ps); }
+  ps.textContent = bex ? '@page { size: A4 landscape; margin: 0; }' : '@page { size: A4 portrait; margin: 10mm 10mm 12mm; }';
   const re = () => printView(ctx, list, cfg, save);
-  $$('[data-g="layout"]').forEach((b) => { b.setAttribute('aria-pressed', String(cfg.layout === b.dataset.v)); b.addEventListener('click', () => { cfg.layout = b.dataset.v; save(); re(); }); });
+  $$('[data-g="layout"]').forEach((b) => { b.setAttribute('aria-pressed', String(lay === b.dataset.v)); b.addEventListener('click', () => { if (b.dataset.v === 'suite') cfg.corr = false; cfg.layout = b.dataset.v; save(); re(); }); });
   $('#xlines').addEventListener('change', (e) => { cfg.lines = e.target.checked; save(); re(); });
+  $('#xcorr')?.addEventListener('change', (e) => { cfg.corr = e.target.checked; if (cfg.corr && cfg.layout === 'suite') cfg.layout = 'page'; save(); re(); });
+  const paper = $('#xpaper');
+  const msgOver = (over) => { const m = $('#xover'); if (m) { m.hidden = !over.length; m.innerHTML = over.length ? `Attention : ${over.join(' ; ')}. Rien n’a été coupé : réduisez le texte du cahier (champ « cahier ») ou imprimez cet exercice à part.` : ''; } };
+  if (bex) {
+    const layout = () => {
+      paper.style.zoom = '';
+      const r = fitRecto(paper), v = layoutVersos(paper);
+      paper.dataset.over = JSON.stringify({ recto: r, verso: v });
+      msgOver([...r.map((n) => `le recto de l’exercice ${n} déborde`), ...v.map((n) => `la correction de l’exercice ${n} ne tient pas sur le verso, même à la plus petite taille`)]);
+      const w = 297 * MM + 24; paper.style.zoom = innerWidth < w ? String(Math.max(0.3, (innerWidth - 24) / w)) : '';
+      paper.dataset.ready = '1';
+    };
+    // Mise en page quand les images et la police cursive sont prêtes (la cursive change la largeur du texte).
+    const imgs = [...paper.querySelectorAll('img')].filter((im) => !im.complete).map((im) => new Promise((res) => { im.addEventListener('load', res, { once: true }); im.addEventListener('error', res, { once: true }); }));
+    Promise.all([...imgs, document.fonts?.ready]).then(() => { if (document.body.contains(paper)) layout(); });
+    window.addEventListener('beforeprint', () => { if (document.body.contains(paper)) { paper.style.zoom = ''; } });
+    window.addEventListener('afterprint', () => { if (document.body.contains(paper)) layout(); });
+  } else {
+    requestAnimationFrame(() => {
+      $$('.xex').forEach((x) => x.classList.toggle('xlong', x.scrollHeight > PAGE_PX));
+      if (cfg.corr) msgOver($$('.xsheet:not(.xverso)').filter((s) => s.scrollHeight > PAGE_PX + 40).map((s) => `l’exercice ${s.querySelector('.xex')?.dataset.n} risque de dépasser une page`));
+      paper.dataset.ready = '1';
+    });
+  }
   $('#xprint').addEventListener('click', () => {
     // Certains cadres (l'aperçu de claude.ai) ignorent window.print() sans rien dire : on le détecte et on l'explique.
     let fired = false;
@@ -298,6 +491,13 @@ function printView(ctx, list, cfg, save) {
       if (!fired) { const m = $('#xmsg'); if (m) { m.hidden = false; m.innerHTML = BLOCKED; } }
     }, 700);
   });
-  $('#xback').addEventListener('click', () => { document.body.classList.remove('printing'); homeView(ctx); });
-  ctx.mount({ destroy: () => document.body.classList.remove('printing') });
+  const leave = () => { document.body.classList.remove('printing', 'print-bex'); ps.textContent = ''; };
+  $('#xback').addEventListener('click', () => { leave(); homeView(ctx); });
+  ctx.mount({ destroy: leave });
+}
+// Logo : chemin de l'image (fichier sur le site, image intégrée dans l'aperçu en un seul fichier).
+function logoSrc() {
+  const probe = document.createElement('span'); probe.className = 'logo'; probe.style.display = 'none'; document.body.append(probe);
+  const m = getComputedStyle(probe).backgroundImage.match(/url\(["']?(.*?)["']?\)$/); probe.remove();
+  return m ? m[1] : 'assets/logo.png';
 }

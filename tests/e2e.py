@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 PORT = 8766
-SIZES = {'mobile': (390, 844), 'portable': (1280, 800), 'tni': (1920, 1080)}
+SIZES = {'mobile': (390, 844), 'portable': (1280, 800), 'fenetre': (1200, 650), 'tni': (1920, 1080)}
 errors, checks = [], [0]
 
 
@@ -80,6 +80,44 @@ def no_overflow(page, where):
         ok(True, where, '')
 
 
+REACH_JS = r"""() => {
+  const re = /Quitter|Suivant|suivant|Rejouer|Bilan|Terminer|Continuer|Refaire|Recommencer|Montrer la réponse|Valider|Vérifier/;
+  const sel = '[data-next], [data-act="primary"], [data-act="next"], [data-act="home"], [data-act="again"], [data-a="primary"], [data-a="quit"], [data-a="next"], button, a.btn';
+  const cands = [...document.querySelectorAll(sel)].filter((b) => !b.disabled && (b.matches('[data-next],[data-act],[data-a]') || re.test(b.textContent)));
+  const vw = innerWidth, vh = innerHeight;
+  const reach = (b) => {
+    let r = b.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2 || getComputedStyle(b).visibility === 'hidden') return false;
+    // Un parent en overflow hidden/clip ne laisse pas l’utilisateur faire défiler : le bouton doit déjà y être visible.
+    for (let a = b.parentElement; a; a = a.parentElement) {
+      const cs = getComputedStyle(a), oy = cs.overflowY, ox = cs.overflowX;
+      if (!/hidden|clip/.test(oy + ox)) continue;
+      const root = a === document.body || a === document.documentElement;
+      const ar = root ? { top: 0, bottom: vh, left: 0, right: vw } : a.getBoundingClientRect();
+      if (root && !/hidden|clip/.test(oy)) continue;
+      if (r.top < ar.top - 1 || r.bottom > ar.bottom + 1) return false;
+    }
+    // Défilement de la page, comme le ferait l’utilisateur.
+    const y = scrollY;
+    window.scrollTo(0, Math.max(0, y + r.top + r.height / 2 - vh / 2));
+    r = b.getBoundingClientRect();
+    const inside = r.top >= -1 && r.bottom <= vh + 1 && r.left >= -1 && r.right <= vw + 1;
+    const hit = document.elementFromPoint(Math.min(vw - 1, Math.max(0, r.left + r.width / 2)), Math.min(vh - 1, Math.max(0, r.top + r.height / 2)));
+    const okHit = hit && (hit === b || b.contains(hit));
+    window.scrollTo(0, y);
+    return inside && okHit;
+  };
+  const okList = cands.filter(reach);
+  return [okList.length, cands.length, cands.slice(0, 6).map((b) => b.textContent.trim().slice(0, 24))];
+}"""
+
+
+def reachable(page, where):
+    """Garde : un bouton pour continuer ou quitter est visible, ou atteignable en faisant défiler la page."""
+    n, total, names = page.evaluate(REACH_JS)
+    ok(n > 0, where, f'aucun bouton pour continuer ou quitter n’est atteignable ({total} bouton(s) : {names})')
+
+
 def answer_until_next(page, where, wrong=False):
     """Répond, puis clique sur « suivant » quand il apparaît."""
     kind = page.evaluate(ANSWER_JS, [wrong])
@@ -92,6 +130,7 @@ def answer_until_next(page, where, wrong=False):
     if not wrong:
         ok('ok' in (fb.get_attribute('class') or ''), where, f'bonne réponse refusée ({kind}) : {fb.inner_text()[:120]}')
     no_overflow(page, where)
+    reachable(page, where + ' (réponse)')
     page.click('[data-next]')
     return kind
 
@@ -117,6 +156,7 @@ def flow_learn(page, size, nid):
         kinds.add(answer_until_next(page, f'{where} ex{k + 1}', wrong=(k == 2)))
     page.wait_for_selector('.score')
     ok(page.locator('.score').inner_text().endswith('/ 6'), where, 'bilan absent (5 exercices + 1 tâche « J’écris »)')
+    reachable(page, where + ' bilan')
     ok('ecrit' in kinds, where, 'pas de tâche « J’écris » dans À toi de jouer')
     return kinds
 
@@ -134,6 +174,7 @@ def flow_revise(page, size):
     page.wait_for_selector('.score')
     ok(page.locator('.why, .score').count() > 0, where, 'bilan absent')
     no_overflow(page, where + ' bilan')
+    reachable(page, where + ' bilan')
 
 
 def flow_train(page, size, level='mix', length='toutes', ecrit='avec'):
@@ -151,6 +192,7 @@ def flow_train(page, size, level='mix', length='toutes', ecrit='avec'):
         page.wait_for_selector('.ex')
         answer_until_next(page, f'{where} ex{k + 1}', wrong=(k in (1, 6)))
     page.wait_for_selector('#redo-wrong')
+    reachable(page, where + ' bilan')
     page.click('#redo-wrong')
     page.wait_for_selector('.ex')
     answer_until_next(page, f'{where} refaire')
@@ -178,6 +220,7 @@ def flow_class(page, size, mode='calcul', levels=(1, 2, 3), length='toutes'):
         page.wait_for_function("() => [...document.querySelectorAll('.fmain img')].every((i) => i.complete)", timeout=5000)
         page.wait_for_timeout(200)
         no_overflow(page, f'{where} écran {k + 1}')
+        reachable(page, f'{where} écran {k + 1}')
         if size == 'tni':  # le zoom doit remplir l'écran sans défilement vertical
             h = page.evaluate('() => [document.documentElement.scrollHeight, window.innerHeight]')
             ok(h[0] <= h[1] + 2, f'{where} écran {k + 1}', f'défilement vertical ({h[0]} > {h[1]})')
@@ -202,6 +245,7 @@ def flow_class(page, size, mode='calcul', levels=(1, 2, 3), length='toutes'):
                 inner = page.evaluate("() => { const m = document.querySelector('.fmain'); return [m.scrollHeight, m.clientHeight]; }")
                 ok(inner[0] <= inner[1] + 2, f'{where} réponse {k + 1}', f'la réponse type déborde ({inner})')
         no_overflow(page, f'{where} réponse {k + 1}')
+        reachable(page, f'{where} réponse {k + 1}')
         page.keyboard.press('ArrowRight')
     # aller à la fin
     for _ in range(30):
@@ -210,6 +254,14 @@ def flow_class(page, size, mode='calcul', levels=(1, 2, 3), length='toutes'):
         page.keyboard.press('ArrowRight')
     page.wait_for_selector('.recap', timeout=5000)
     ok(page.locator('.recap > div').count() >= 4, where, 'récapitulatif incomplet')
+    reachable(page, where + ' récapitulatif')
+    # Les boutons de fin (Rejouer, Quitter) doivent être atteignables, même quand le récapitulatif est plus haut que l’écran.
+    for act in ('again', 'home'):
+        b = page.locator(f'.fend [data-act="{act}"]')
+        ok(b.count() == 1, where, f'bouton {act} absent du récapitulatif')
+        if b.count():
+            b.scroll_into_view_if_needed()
+            ok(page.evaluate("(b) => { const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight + 1 && r.top >= -1 && !!h && (h === b || b.contains(h)); }", b.element_handle()), where, f'récapitulatif : bouton « {b.inner_text().strip()} » hors de l’écran')
 
 
 def res_check(page, size):
@@ -270,10 +322,26 @@ def prof_check(page, size):
     ok(page.locator('.pcorr').count() >= 1, where, 'C n’affiche pas la correction')
     for _ in range(3):
         page.keyboard.press('ArrowRight'); page.keyboard.press('a'); page.keyboard.press('c'); page.wait_for_timeout(150)
+        if size != 'mobile':  # au TNI, texte jamais sous 16 px (consignes, questions, corrections)
+            fs = page.evaluate("() => Math.min(99, ...[...document.querySelectorAll('.pq li, .pq p, .pcorr')].filter((e) => e.offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)))")
+            ok(fs >= 15.9, where, f'texte sous 16 px en projection ({fs} px) sur l’exercice {page.inner_text(".fnotion b")}')
         if size == 'tni':
             ov = page.evaluate("() => { const q = document.querySelector('.pq'), d = document.querySelector('.pdocs'); return Math.max(q.scrollHeight - q.clientHeight, d.scrollHeight - d.clientHeight, document.documentElement.scrollHeight - innerHeight); }")
             ok(ov <= 2, where, f'défilement au TNI ({ov}px) sur l’exercice {page.inner_text(".fnotion b")}')
+    reachable(page, where + ' projection')
     page.keyboard.press('Escape'); page.wait_for_selector('#pprint')
+    # Deuxième projection de suite : elle garde le plein écran (body.tni-play) et la page ne défile pas.
+    for n in (2, 3):
+        page.click('#pplay'); page.wait_for_selector('.pplay'); page.wait_for_timeout(150)
+        ok(page.evaluate("() => document.body.classList.contains('tni-play')"), where, f'projection n° {n} : body.tni-play a été retiré')
+        page.keyboard.press('a'); page.wait_for_timeout(150)
+        if size != 'mobile':
+            sc = page.evaluate("() => document.documentElement.scrollHeight - innerHeight")
+            ok(sc <= 2, where, f'projection n° {n} : la page défile ({sc} px)')
+        ok(page.locator('.site-header:visible').count() == 0, where, f'projection n° {n} : l’en-tête du site réapparaît')
+        reachable(page, f'{where} projection n° {n}')
+        page.keyboard.press('Escape'); page.wait_for_selector('#pprint')
+        ok(not page.evaluate("() => document.body.classList.contains('tni-play')"), where, f'après la projection n° {n} : body.tni-play doit être retiré')
     page.click('#pprint'); page.wait_for_selector('#xpaper')
     ok(page.locator('.xex').count() == 3 and page.locator('.xpaper .pcorr').count() == 0, where, 'impression : 3 exercices, sans correction')
     page.click('#xback'); page.wait_for_selector('#plock')

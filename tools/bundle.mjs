@@ -70,6 +70,8 @@ const js = order.map((rel) => `// ───── ${rel}\n__m[${JSON.stringify(r
 const dataUri = (rel) => `data:image/png;base64,${readFileSync(join(PUB, rel)).toString('base64')}`;
 let css = readFileSync(join(PUB, 'css/style.css'), 'utf8') + '\n' + readFileSync(join(PUB, 'css/theme.css'), 'utf8');
 css = css.replace(/url\(['"]?\.\.\/assets\/logo\.png['"]?\)/g, `url('${dataUri('assets/logo.png')}')`);
+// Police cursive du verso des BEX (public/fonts/, licence OFL) : incluse dans le fichier, aucun appel extérieur.
+css = css.replace(/url\(['"]?\.\.\/fonts\/([^'")]+\.ttf)['"]?\)/g, (m, f) => `url('data:font/ttf;base64,${readFileSync(join(PUB, 'fonts', f)).toString('base64')}')`);
 let html = readFileSync(join(PUB, 'index.html'), 'utf8');
 html = html.replace(/^<!doctype html>/i, '<!DOCTYPE html>')
   .replace(/<link rel="icon"[^>]*>/, `<link rel="icon" href="${dataUri('assets/favicon.png')}">`)

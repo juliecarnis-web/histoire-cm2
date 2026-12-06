@@ -4,12 +4,13 @@
   "private": true,
   "description": "Application web d'entraînement en histoire pour le CM2 (leçons, méthodes en 4 étapes, frise, documents, mode TNI).",
   "scripts": {
-    "test": "node tests/run.mjs",
+    "test": "node tests/run.mjs && node tests/bex.mjs",
     "test:navigateur": "python3 tests/e2e.py",
     "apercu": "node tools/bundle.mjs",
     "start": "npx --yes serve public",
     "chiffrer": "node tools/chiffrer.mjs",
-    "verifier": "node tools/verifier.mjs"
+    "verifier": "node tools/verifier.mjs",
+    "test:bex": "python3 tests/e2e_bex.py"
   },
   "license": "UNLICENSED"
 }

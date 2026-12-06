@@ -130,6 +130,21 @@ Le dépôt GitHub est public : tout ce qui est dans `public/` peut être lu par 
 
 L’aperçu publié sur claude.ai utilise un mot de passe de test, et le manuel complet n’y est pas inclus (fichier trop lourd). Le zip ne contient pas `public/prof/` : c’est votre commande `npm run chiffrer` qui le crée, avec votre mot de passe.
 
+## Banque d’exercices (BEX) : A4 paysage, correction au verso en cursive
+
+Dans l’espace enseignant, « 🖨 Préparer le PDF » propose trois mises en page (comme dans Calcul mental CM2) :
+- **Fiche A4 portrait, à la suite** (sans couper un exercice), sans correction ;
+- **Fiche A4 portrait, un exercice par page**, avec si vous le cochez la correction de l’enseignante sur la page qui suit ;
+- **Banque d’exercices (BEX)** : une feuille A4 paysage par exercice. Recto : l’exercice. Verso : ce que l’élève écrit dans son cahier, en cursive bleue (Playwrite FR Moderne, police libre OFL, fichier local `public/fonts/`, aucun appel extérieur) sur papier Seyès, avec le titre « Histoire : titre de la leçon (n°) » en rouge souligné sur la première ligne. Imprimez en **recto verso, retournement sur le bord court**, orientation « Paysage ».
+
+**Recto** : document à gauche (ou en haut pour une frise ou un document très large), consigne et questions à droite ; la disposition est choisie automatiquement pour que les documents soient les plus grands possible, puis le texte est grossi au maximum (jamais sous 14 pt, légendes comprises), sans débordement. Une image n’est jamais affichée à moins de 150 points par pouce (au-delà, elle serait floue). S’il reste de la place, des lignes pour répondre au crayon sont ajoutées (12 au plus ; option « Lignes pour répondre »).
+
+**Verso** : une ligne par question (numéro dans la marge), une réponse longue s’écrit en phrases sur plusieurs lignes ; une frise s’écrit une ligne par jalon (« 5 mai 1789 : ouverture des États généraux »). Les questions « dans ta tête » ne figurent pas au verso. Le texte est le plus gros possible : zoom de ×4 à ×1 (carreaux, écriture et marge agrandis ensemble), chaque ligne posée sur une grande ligne du Seyès. Si une correction ne tenait pas, même à ×1, rien n’est coupé : l’exercice est signalé en orange au-dessus de l’aperçu.
+
+**Champ `cahier`** (dans `prive/exercices.mjs`, facultatif) : ce que l’élève recopie, quand ce n’est pas la correction `c` (rédigée pour vous). Texte, ou liste de lignes pour une frise : `cahier: ["5 mai 1789 : …", "20 juin 1789 : …"]`. Sans `cahier`, le verso reprend `c`.
+
+Tests : `npm test` (dont `tests/bex.mjs` : versos des 48 exercices, aucune question « dans ta tête » au verso, fidélité au texte du manuel, dates et durées recalculées, typographie, fichiers chiffrés) et `npm run test:bex` (Playwright : 48 rectos et versos, dans l’aperçu et sur le site servi normalement). Le test de fidélité utilise `prive/manuel.txt`, obtenu par `pdftotext prive/manuel.pdf prive/manuel.txt`. Dernier passage (05/12, étape 2) : `tests/bex.mjs` **4 800 contrôles, 0 échec** (80 dates vérifiées, 5 durées recalculées) ; `npm run test:bex` **1 357 contrôles, 0 erreur** ; aucun recto ni verso qui déborde.
+
 ## Ressources complémentaires (liens du manuel)
 
 Les 53 liens du manuel (vidéos, quiz, articles Lumni, vidéos YouTube, une vidéo Canopé) sont dans `content/ressources.js`. Ils apparaissent **seulement dans le mode « En classe »**, pour que vous choisissiez quand les montrer :
@@ -215,7 +230,7 @@ tests/  run.mjs (Node), e2e.py (navigateur)
 
 Il vérifie aussi les exercices du manuel (pas de QCM repris, documents existants, chaque question a sa correction), la lecture d’une sélection « 00, 13, 25 », que `prive/` est ignoré par git et que `public/prof/` n’est pas publié en clair. Dernier passage (espace enseignant, 48 exercices) : **32 657 contrôles, 0 échec**.
 
-`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI), ainsi que les ressources complémentaires (liste dans les réglages En classe, nouvel onglet, fenêtre 🎬 / touche R pendant la séance). L’espace enseignant est testé aussi : mauvais puis bon mot de passe, sélection, questions une par une, correction, aucun défilement au TNI, impression sans correction, verrouillage. Dernier passage (espace enseignant) : **2 123 contrôles, 0 problème**.
+`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI), ainsi que les ressources complémentaires (liste dans les réglages En classe, nouvel onglet, fenêtre 🎬 / touche R pendant la séance). L’espace enseignant est testé aussi : mauvais puis bon mot de passe, sélection, questions une par une, correction, aucun défilement au TNI, impression sans correction, verrouillage. Dernier passage (05/12, avec la taille « fenêtre » 1200 × 650) : **3 975 contrôles, 0 problème**.
 
 ## Droits d'auteur
 
@@ -374,3 +389,37 @@ En attendant votre réponse, *mon choix* est appliqué.
 78. **Exercice 71, frise** : pour le jalon « 1942-1944 », la correction reprend le libellé décidé au cas 50 ; pour « Débuts de la construction européenne », elle donne 1951 (CECA) et 1957 (traités de Rome).
 79. **Exercice 61, « Le Front populaire gouverne la France ___ la guerre civile espagnole »** : le Front populaire (1936-1938) et la guerre d’Espagne (1936-1939) se chevauchent. *Mon choix* : « pendant ». *Autre option* : « au début de ».
 80. **Exercice 72** : la correction s’en tient à ce qui est visible (personnes qui lèvent les mains devant un immeuble, soldats armés), sans nommer l’unité des soldats ni imaginer la suite, comme le demande la consigne.
+
+## Défauts corrigés (05/12, repérés dans l’app de géographie, même code)
+1. **Récapitulatif En classe coupé sur un écran peu haut** (portable, TNI 16/9 avec la barre du navigateur) : les boutons « Rejouer / Quitter » sortaient de l’écran. Cause : `.flash { height: 100dvh; overflow: hidden; }` s’appliquait aussi à l’écran de fin. Correction dans `public/css/style.css` : `.flash.fend` reprend une hauteur libre et défile ; la barre de boutons `.fctrl` reste collée en bas (sticky).
+2. **Deuxième projection dans l’espace enseignant sans plein écran** : en quittant, l’ancienne séance restait montée ; la séance suivante appelait son nettoyage, qui retirait `tni-play` de la nouvelle (en-tête visible, page qui défile). Correction dans `public/js/prof.js` (`play`) : on se détache en quittant (`ctx.mount(null)`), et la classe et les écouteurs sont posés après `ctx.mount`.
+3. Vérifié au passage : au TNI, le texte de la projection ne descend jamais sous 16 px (la taille de départ tient compte des questions et des corrections, pas seulement du conteneur).
+Tests ajoutés (`tests/e2e.py`) : taille « fenêtre » 1200 × 650 ; après chaque écran (réponses, En classe, récapitulatif, bilan), un garde vérifie qu’un bouton pour continuer ou quitter est visible ou atteignable en faisant défiler ; deux projections de suite gardent `body.tni-play` sans défilement ; texte ≥ 16 px en projection. Ces tests échouaient avec l’ancien code (8 erreurs) et passent avec la correction. Dernier passage : **3 975 contrôles, 0 problème**.
+
+## BEX — Décisions validées (consignes de l’enseignante, 05/12)
+- Même principe que Calcul mental CM2 : A4 paysage, une feuille par exercice, exercice au recto, correction au verso (retournement bord court) ; cursive Playwrite FR Moderne en bleu sur Seyès SVG ; titre rouge #c62828 souligné sur la 1re ligne ; zoom adaptatif ×4 → ×1 ; lignes posées sur les grandes lignes (écart ≤ 0,3 mm) ; fond blanc, traits pleins, logo et Seyès en image/SVG.
+- Recto : texte jamais sous 14 pt, aucun débordement ; documents de l’appli ou du coffre (aucune recopie), jamais agrandis jusqu’au flou.
+- Verso : questions « dans ta tête » exclues ; champ `cahier` quand la correction n’est pas ce que l’élève écrit ; frise = lignes écrites ; rien n’est tronqué.
+- Titre rouge : « Histoire : {titre de la leçon} ({n°}) ».
+- **Méthode DANSS au verso** : un court texte du niveau d’un élève de CM2, une phrase par lettre (date, auteur, nature, source, sujet), qui se lit comme un paragraphe ; une information absente de la légende est écrite comme absente (« La légende ne donne pas sa source. »), jamais inventée.
+- **Coloriage** : au verso, l’élève colorie : « Je colorie la période : 1880 ▬ 1914 », avec une bande coloriée (dans la couleur demandée, sinon orange) ; champ `cahier: { colorie: [1880, 1914], couleur: 'bleu' }`.
+- **Netteté des images** : 150 ppp au moins (choix laissé à Claude, 05/12) : une image n’est jamais agrandie au-delà ; 43 des 48 rectos sont limités par cette règle.
+- **Taille minimale du verso** : ×1, c’est-à-dire la taille réelle de l’écriture dans un cahier Seyès (lettres de 2 carreaux, interligne de 8 mm). On ne descend pas en dessous (l’écriture ne correspondrait plus au cahier) : un verso trop long à ×1 est raccourci par un texte `cahier` à valider.
+
+## BEX — À valider (étape 2 : textes du verso des 48 exercices)
+1. **Tous les versos sont rédigés** (champ `cahier` dans `prive/exercices.mjs`, chiffré) : phrases complètes, au niveau d’un élève de CM2, sans information absente des documents. Les réponses du manuel déjà rédigées comme l’élève les écrit sont gardées telles quelles.
+2. **Réponses « deux parmi… »** : l’élève écrit deux éléments choisis dans une phrase (exemple 60 : « Hitler est associé à l’Allemagne, Mussolini à l’Italie et Léon Blum à la France. »).
+3. **Frises** (01, 11, 21, 31, 41, 51, 61, 71) : une ligne par date, dans l’ordre chronologique ; coloriage quand il est demandé (5 frises en orange : 1793-1794, 1880-1914, 1870-1914, 1914-1918, 1936-1939 ; 1939-1945 en bleu, comme le demande la consigne).
+4. **DANSS** (05, 15, 25, 35, 45, 55, 65, 75) : une phrase par lettre ; une information absente est écrite comme absente (65 : « Non : la légende ne donne ni l’auteur ni la source. »).
+5. **Remises en ordre numérotées** (71, question 3) : l’élève recopie les faits numérotés 1 à 5 dans l’ordre.
+6. **Taille d’écriture** : zoom des versos ×2 (7), ×1,75 (4), ×1,5 (12), ×1,25 (21), ×1 (4 : 32, 35, 71, 75). Les 4 à ×1 ont la taille réelle du cahier et tiennent sans coupure : aucun texte à raccourcir.
+7. Exercice 70, question 5 : le manuel répond déjà « collaboration » à la question 4 ; la phrase de la question 5 a été tournée autrement pour ne pas se répéter (« Elle montre que le régime de Vichy accepte de travailler avec l’Allemagne nazie. »).
+
+## BEX — Validé à l’étape 1 (« je suis tes choix »)
+1. **Netteté des images** : 150 ppp gardés (images de 8 à 13 cm, frises pleine largeur). Pour des documents plus grands, il faudrait des versions plus grandes recadrées depuis le manuel, dans `prive/img/` (chiffrées).
+2. **Disposition du recto** : choisie automatiquement parmi « document à gauche » (38 à 62 % de la largeur) et « document en haut » (frises et documents très larges), avec plusieurs dispositions pour 2 ou 3 documents (colonne, ligne, grille) : on garde celle où les documents sont les plus grands.
+3. **Légendes des documents à 14 pt** au recto (règle « jamais sous 14 pt »), ce qui prend un peu de place aux images.
+4. **Questions « dans ta tête »** : au recto en italique, sans ligne ; exclues du verso.
+5. **Textes `cahier` des exemples (00, 01, 25, 31)** : phrases complètes que l’élève écrit, par exemple « Les trois personnages sont un paysan, un noble et un homme d’Église. » ; frises de 01 et 31 en lignes datées, dans l’ordre chronologique ; DANSS de 25 en 5 phrases ; coloriage de 31. Les 44 autres sont rédigés à l’étape 2 (ci-dessus).
+6. **Typographie** : apostrophe courbe, espace insécable avant ? ! ; : et dans les guillemets, « 1er » et « ᵉ » en exposant, espace insécable dans les milliers et avant %.
+7. **Fidélité au manuel** : 18 écarts voulus, listés et justifiés dans `tests/bex.mjs` (fautes du manuel corrigées : « ce décors », « Répond par une phrase », « en le numérotant… suivant » ; cas 63 et 73 ; reprises de consigne ; coupures de mise en page du PDF). Le texte de l’exercice 21 a été remis exactement comme dans le manuel (« écris les dates et faits historiques qui manquent »).
