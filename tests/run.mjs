@@ -159,7 +159,7 @@ for (const [id, list] of Object.entries(QCM)) {
     const w = `QCM ${id}#${i + 1}`;
     ok(q && good && why && strip(why).length > 5, w, 'question, réponse ou explication vide');
     ok(bad.length === 3 && new Set([good, ...bad].map(flat)).size === 4, w, '4 options distinctes attendues');
-    ok(/ \?$/.test(q), w, 'la question doit finir par « ? » (avec espace)');
+    ok(/\u00a0\?$/.test(q), w, 'la question doit finir par « ? », précédé d’une espace insécable');
     const ex = buildConcept(id, i, createRng(i));
     ok(ex.choices.length === 4 && ex.correct.length === 1 && ex.choices[ex.correct[0]] === good, w, 'une seule bonne réponse');
   });

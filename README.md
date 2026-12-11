@@ -5,7 +5,7 @@ Application web d'entraînement en histoire pour le CM2. C'est la jumelle de « 
 **État : étape 3 validée, les 8 notions sont prêtes** (leçon illustrée, « J’écris », loupe) : **00** 1789, une année sans pareille · **01** La Première République et Napoléon · **02** La révolution industrielle · **03** La Belle Époque et Jules Ferry · **04** L’Europe coloniale · **05** La Première Guerre mondiale · **06** La crise des années 30 et la montée des dictatures · **07** La Seconde Guerre mondiale et la construction européenne.
 
 - **Apprendre** : choix d'une ou plusieurs notions → *Je retiens* (frise illustrée, leçon avec les vignettes des documents, portraits des personnages, « Le savais-tu ? », documents de la leçon, « ce qui change ») → *Ma méthode* (les 4 cartes savoir-faire de la classe) → *Exemple guidé* (présenter un document avec DANSS) → *À toi de jouer* (5 exercices, coup de pouce, 2 essais, correction en 4 étapes, puis 1 tâche « J’écris »).
-- **Réviser** : les QCM Wooflah de la classe (20 par notion), « À retenir » après chaque réponse, bilan.
+- **Réviser** : 40 questions par notion (les 20 QCM Wooflah de la classe, retouchés, et 20 questions ajoutées), « À retenir » après chaque réponse, bilan. Les questions jamais vues ou vues il y a le plus longtemps passent d’abord, dans un ordre tiré au hasard : deux séries de suite ne reprennent pas les mêmes questions.
 - **S'entraîner** : séries adaptatives (≥ 80 % → niveau suivant, < 50 % → niveau précédent), réglage **Documents**, réglage **J’écris** (sans / avec, 1 tâche sur 5 / seulement des tâches d’écriture), chrono facultatif (jamais sur une tâche d’écriture), bilan avec les étoiles, « Refaire mes erreurs ».
 - **En classe (TNI)** : plein écran. Le **document s'affiche une seule fois, en grand**, et les questions des niveaux 1, 2 et 3 sont côte à côte en dessous, sur **le même document**. Réglage **Documents**. Mode « QCM de la leçon ». Mode **« J’écris (cahier) »** : le document et la consigne, puis la réponse type paragraphe par paragraphe (① ② ③) à chaque appui sur Espace. Minuteur (30 s à 3 min, ou sans limite), auto-réponse, son, lien de séance, récapitulatif imprimable.
 
@@ -66,14 +66,14 @@ Niveau 1 / 2 / 3 :
 
 | Notion | Un document | À explorer | Croisés | Sans document | **Total** | QCM Réviser | Documents |
 |---|---|---|---|---|---|---|---|
-| 00 · 1789 | 14 / 8 / 8 | 4 / 34 / 13 | 2 / 3 / 5 | 32 / 38 / 24 | **52 / 83 / 50 (185)** | 20 | 7 |
-| 01 · République et Napoléon | 11 / 6 / 6 | 1 / 16 / 6 | 1 / 3 / 2 | 54 / 90 / 28 | **67 / 115 / 42 (224)** | 20 | 7 |
-| 02 · Révolution industrielle | 9 / 4 / 1 | 3 / 39 / 18 | 2 / 2 / 3 | 32 / 37 / 23 | **46 / 82 / 45 (173)** | 20 | 5 |
-| 03 · Belle Époque et Jules Ferry | 8 / 3 / 2 | 7 / 32 / 20 | 1 / 2 / 2 | 32 / 37 / 14 | **48 / 74 / 38 (160)** | 20 | 5 |
-| 04 · L’Europe coloniale | 6 / 4 / 3 | 6 / 29 / 18 | 1 / 2 / 2 | 29 / 32 / 16 | **42 / 67 / 39 (148)** | 20 | 5 |
-| 05 · Première Guerre mondiale | 4 / 1 / 3 | 6 / 33 / 17 | 1 / 2 / 2 | 42 / 57 / 27 | **53 / 93 / 49 (195)** | 20 | 5 |
-| 06 · Crise des années 30, dictatures | 5 / 6 / 3 | 3 / 10 / 6 | 1 / 2 / 1 | 44 / 57 / 27 | **53 / 75 / 37 (165)** | 20 | 4 |
-| 07 · Seconde Guerre mondiale, Europe | 4 / 1 / 3 | 6 / 25 / 5 | 1 / 2 / 2 | 69 / 129 / 26 | **80 / 157 / 36 (273)** | 20 | 5 |
+| 00 · 1789 | 14 / 8 / 8 | 4 / 34 / 13 | 2 / 3 / 5 | 32 / 38 / 24 | **52 / 83 / 50 (185)** | 40 | 7 |
+| 01 · République et Napoléon | 11 / 6 / 6 | 1 / 16 / 6 | 1 / 3 / 2 | 54 / 90 / 28 | **67 / 115 / 42 (224)** | 40 | 7 |
+| 02 · Révolution industrielle | 9 / 4 / 1 | 3 / 39 / 18 | 2 / 2 / 3 | 32 / 37 / 23 | **46 / 82 / 45 (173)** | 40 | 5 |
+| 03 · Belle Époque et Jules Ferry | 8 / 3 / 2 | 7 / 32 / 20 | 1 / 2 / 2 | 32 / 37 / 14 | **48 / 74 / 38 (160)** | 40 | 5 |
+| 04 · L’Europe coloniale | 6 / 4 / 3 | 6 / 29 / 18 | 1 / 2 / 2 | 29 / 32 / 16 | **42 / 67 / 39 (148)** | 40 | 5 |
+| 05 · Première Guerre mondiale | 4 / 1 / 3 | 6 / 33 / 17 | 1 / 2 / 2 | 42 / 57 / 27 | **53 / 93 / 49 (195)** | 40 | 5 |
+| 06 · Crise des années 30, dictatures | 5 / 6 / 3 | 3 / 10 / 6 | 1 / 2 / 1 | 44 / 57 / 27 | **53 / 75 / 37 (165)** | 40 | 4 |
+| 07 · Seconde Guerre mondiale, Europe | 4 / 1 / 3 | 6 / 25 / 5 | 1 / 2 / 2 | 69 / 129 / 26 | **80 / 157 / 36 (273)** | 40 | 5 |
 
 « J’écris » : 7 tâches par notion (8 pour la 01), soit 57 tâches × 3 niveaux.
 
@@ -202,7 +202,7 @@ public/
   js/content/docs.js     les documents (légende, nature, auteur, date, droits) et leurs questions ; les paires de documents croisés
   js/content/histoire.js frise, personnages, vocabulaire, conséquences, « je justifie » de chaque notion
   js/content/notions.js  leçons (Je retiens) + méthodes en 4 étapes (cartes savoir-faire)
-  js/content/qcm.js      QCM Wooflah de la classe
+  js/content/qcm.js      QCM de la leçon : 40 par notion (Wooflah + ajouts), type v (vocabulaire) / e (exemple)
   js/content/ecrit.js    tâches « J’écris » : consigne, savoir-faire, document(s), mots pour t’aider, réponse type en 3 paragraphes
   js/gen/ecrit.js        une tâche « J’écris » aux 3 niveaux, étoiles
   assets/lecon/          illustrations des mémos (portraits, pictogrammes de la frise, « Le savais-tu ? »)
@@ -232,7 +232,9 @@ tests/  run.mjs (Node), e2e.py (navigateur)
 
 Il vérifie aussi les exercices du manuel (pas de QCM repris, documents existants, chaque question a sa correction), la lecture d’une sélection « 00, 13, 25 », que `prive/` est ignoré par git et que `public/prof/` n’est pas publié en clair. Dernier passage (espace enseignant, 48 exercices) : **32 657 contrôles, 0 échec**.
 
-`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI), ainsi que les ressources complémentaires (liste dans les réglages En classe, nouvel onglet, fenêtre 🎬 / touche R pendant la séance). L’espace enseignant est testé aussi : mauvais puis bon mot de passe, sélection, questions une par une, correction, aucun défilement au TNI, impression sans correction, verrouillage. Dernier passage (05/12, avec la taille « fenêtre » 1200 × 650) : **3 975 contrôles, 0 problème**.
+`npm run test:navigateur` (Python + Playwright) parcourt les 4 modes dans Chrome sur téléphone (390 px), portable (1280 px) et TNI (1920 px) : Apprendre pour chaque notion, Réviser, S'entraîner (niveau mélangé, niveau 3, chaque palier, « Refaire mes erreurs »), En classe (niveaux 1-2-3 côte à côte, niveau 3 seul, niveaux 1-2, chaque palier, QCM). Il vérifie qu'aucune bonne réponse n'est refusée, qu'il n'y a ni erreur JavaScript, ni débordement, ni défilement sur le TNI, que chaque image du document est entière et visible sur le TNI, que le texte reste lisible sur téléphone, que le focus est visible et que les contrastes atteignent 4,5:1. Il fait aussi les tâches « J’écris » (Apprendre, S’entraîner avec / seulement / sans, En classe : les 3 paragraphes affichés sans débordement sur le TNI). Le zoom est vérifié aussi (clic, +, Échap, loupe à la souris, touche Z au TNI), ainsi que les ressources complémentaires (liste dans les réglages En classe, nouvel onglet, fenêtre 🎬 / touche R pendant la séance). L’espace enseignant est testé aussi : mauvais puis bon mot de passe, sélection, questions une par une, correction, aucun défilement au TNI, impression sans correction, verrouillage. Dernier passage (11/12, après la mise à jour des QCM) : **3 975 contrôles, 0 problème**.
+
+`tests/qcm.mjs` (dans `npm test`) contrôle la banque de QCM : 40 questions par notion, au moins un tiers de vocabulaire, 4 propositions distinctes, bonne réponse jamais plus longue de 10 % que la plus longue des mauvaises (et la plus longue dans 30 % des questions au plus), aucun doublon dans toute la banque, typographie française (espaces insécables), longueurs, couverture de chaque mot-clé de la leçon (dates, événements, personnages, vocabulaire), aucun nom absent de la leçon, rotation des questions. Dernier passage : **163 895 contrôles, 0 échec**. `npm run test:qcm` affiche au TNI (1920 × 1080) les 320 questions une par une en mode En classe QCM, la question puis la réponse avec l’explication : aucun défilement, texte d’au moins 16 px. Dernier passage : **1 289 contrôles, 0 erreur**.
 
 ## Droits d'auteur
 
@@ -251,7 +253,7 @@ Il vérifie aussi les exercices du manuel (pas de QCM repris, documents existant
   - L’affiche « À tous les Français » : premier tirage à Londres fin juillet 1940 (Musée de l’Armée).
 
 **Non publiés** :
-- **« Guernica » de Picasso (1937)** : Picasso est mort en 1973, l’œuvre est protégée jusqu’en 2044 (droits gérés par la succession Picasso). L’image n’est pas dans l’appli. La question QCM n° 136, qui en parle sans la montrer, est gardée (voir cas 48).
+- **« Guernica » de Picasso (1937)** : Picasso est mort en 1973, l’œuvre est protégée jusqu’en 2044 (droits gérés par la succession Picasso). L’image n’est pas dans l’appli. La question QCM n° 136, qui en parlait sans la montrer, a été remplacée le 11/12.
 - Par choix et non pour des raisons de droits : dans le mémo 06, l’image « Le savais-tu ? » (une affiche de propagande nazie générée par IA) et les pictogrammes croix gammée, étoile de David et « Travail Famille Patrie » ; dans le mémo 07, le pictogramme de l’étoile jaune (voir cas 45 et 51).
 - Les parties des mémos qui contiennent une erreur signalée (« En bref », « Ce qui change ») ne sont pas reprises.
 
@@ -275,7 +277,7 @@ Tout ce qui suit a été rédigé ou décidé par Claude.
 - **Étape 3** : toutes les questions des notions 05, 06 et 07, les 14 nouvelles paires de documents croisés, les 21 tâches « J’écris » ; les tableaux « Ce que change la guerre », « Démocratie ou dictature ? », « De la guerre à la coopération » ; les trois « Le savais-tu ? » (05 : plus de 30 000 monuments aux morts ; 06 : texte sans image sur les congés payés de 1936 ; 07 : les douze étoiles du drapeau européen) ; les rôles de Roosevelt, Adenauer et Schuman ; QCM n° 132 et 138 retouchés.
 - **Espace enseignant** : toutes les corrections des 48 études documentaires (chapitres 00 à 07), dans `prive/exercices.mjs`. Les consignes et questions sont celles du manuel, recopiées sans le QCM.
 - **Les 57 réponses types « J’écris »** (`content/ecrit.js`) et les « mots pour t’aider » ajoutés quand le manuel n’en donnait pas.
-- Les QCM Wooflah sont repris tels quels, sauf les n° 20, 27, 30, 34, 54 et 58 (voir cas 1, 7, 11, 15, 16, 17).
+- Les QCM Wooflah ont été retouchés et complétés le 11/12 (voir « QCM de la leçon — mise à jour du 11/12 »).
 
 ## Cas litigieux — étape 1 (notions 00 à 02)
 
@@ -391,6 +393,21 @@ En attendant votre réponse, *mon choix* est appliqué.
 78. **Exercice 71, frise** : pour le jalon « 1942-1944 », la correction reprend le libellé décidé au cas 50 ; pour « Débuts de la construction européenne », elle donne 1951 (CECA) et 1957 (traités de Rome).
 79. **Exercice 61, « Le Front populaire gouverne la France ___ la guerre civile espagnole »** : le Front populaire (1936-1938) et la guerre d’Espagne (1936-1939) se chevauchent. *Mon choix* : « pendant ». *Autre option* : « au début de ».
 80. **Exercice 72** : la correction s’en tient à ce qui est visible (personnes qui lèvent les mains devant un immeuble, soldats armés), sans nommer l’unité des soldats ni imaginer la suite, comme le demande la consigne.
+
+## QCM de la leçon — mise à jour du 11/12 (audit puis « vas-y »)
+Fait, sur les 19 points du rapport d’audit (tous appliqués) :
+- **20 questions ajoutées par notion** (320 au total), marquées N1 à N20 dans `qcm.js` ; **14 questions de vocabulaire par notion** (112 sur 320, plus d’un tiers) ; **53 questions à exemple** : une petite situation inventée ou un document décrit, avec l’indice qui prouve la réponse rappelé dans l’explication (« Indice : … »).
+- **Tous les mots-clés de la leçon sont testés** : par exemple la marche des femmes, Olympe de Gouges, La Fayette (00) ; l’émigré, Valmy (01) ; 1837, Zola, les Schneider (02) ; la tour Eiffel, Gambetta, Louise Michel (03) ; Rhodes, Livingstone, Rani Lakshmibai, 1492 (04) ; 28 juillet et 3 août 1914, Verdun, soldats des colonies (05) ; 1922, krach, totalitarisme, congés payés, Léon Blum (06) ; Shoah, Justes, France libre, Libération, Axe, 2 septembre 1945, traités de Rome, Churchill, Roosevelt, Adenauer, Schuman (07).
+- **Longueurs équilibrées** : la bonne réponse n’est plus jamais nettement plus longue (avant : 76 questions) ; elle est la plus longue dans 15 % des questions et la plus courte dans 15 % (le hasard donnerait 25 %).
+- **Mauvaises réponses plausibles** : les propositions absurdes ont été remplacées (pièges de dates, de mots proches, de personnages).
+- **Corrections du rapport** : H00-15 et H06-6 (plus de renvoi à une frise non affichée) ; H00-17, H06-17, H07-15 (la réponse ne répète plus l’énoncé ; H07-15 n’a plus de proposition qui banalise la Shoah) ; H02-16 (« les usines d’une ville ») ; H03-14 (phrase de morale) ; H03-11 (nouveaux transports) ; H04-12 (piège choquant retiré) ; H04-13 → Livingstone ; H05-3 (« l’héritier du trône d’Autriche-Hongrie », sans le nom absent de la leçon) ; H05-6 (piège 1916 → 1912) ; H06-11 → la crise en Europe (1931-1932), plus de graphique invisible ; H06-15 → mesures du Front populaire (Guernica retiré, voir cas 48) ; H06-17 → Léon Blum ; H07-11 → la Shoah (doublon de H06-12 supprimé) ; H07-8 → la France libre (3ᵉ question sur la collaboration remplacée) ; frises renommées par période (H05-14, H06-14, H07-14).
+- **Typographie** : espaces insécables partout avant ? ! : ; et dans les « ».
+- **Rotation** (`content/qcm.js` et `store.js`) : chaque question proposée est notée dans le navigateur (compteur de séries, sans date ni donnée personnelle) ; la série suivante prend d’abord les questions jamais vues, puis les plus anciennes ; à égalité, l’ordre est tiré au hasard. Avec 40 questions par notion, 4 séries de 10 passent toutes les questions avant d’en reprendre une. Au TNI, c’est le navigateur de l’enseignante qui garde ce compteur.
+
+À valider :
+1. Les 160 questions ajoutées (N1 à N20 de chaque notion) et les 160 questions Wooflah retouchées (mauvaises réponses réécrites, quelques bonnes réponses raccourcies sans changer le sens).
+2. Les exemples inventés (« Une femme de 1789 dit : « Nous avons faim, allons chercher le roi ! » », « Un soldat écrit en 1916… », etc.) : aucun n’est présenté comme une vraie citation.
+3. Les distracteurs pris hors de la leçon mais faux sans ambiguïté (ex. « Marie-Antoinette », « Travail, Famille, Patrie », « Le 25 décembre 1944 »).
 
 ## Défauts corrigés (05/12, repérés dans l’app de géographie, même code)
 1. **Récapitulatif En classe coupé sur un écran peu haut** (portable, TNI 16/9 avec la barre du navigateur) : les boutons « Rejouer / Quitter » sortaient de l’écran. Cause : `.flash { height: 100dvh; overflow: hidden; }` s’appliquait aussi à l’écran de fin. Correction dans `public/css/style.css` : `.flash.fend` reprend une hauteur libre et défile ; la barre de boutons `.fctrl` reste collée en bas (sticky).

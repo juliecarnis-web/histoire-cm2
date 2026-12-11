@@ -37,6 +37,17 @@ export function recordConcept(id, ok) {
   save();
 }
 
+/** QCM : dernière fois que chaque question a été proposée (compteur de séries, pas de date).
+ *  Sert à proposer d'abord les questions jamais vues ou vues il y a le plus longtemps. */
+export function conceptSeen() { return data.seen || {}; }
+export function markConceptSeen(keys) {
+  if (!keys.length) return;
+  data.tick = (data.tick || 0) + 1;
+  data.seen ??= {};
+  for (const k of keys) data.seen[k] = data.tick;
+  save();
+}
+
 export function setLearned(id) { touch(id).learned = true; save(); }
 
 /** Après une série : monte ou descend le niveau selon la réussite. */
