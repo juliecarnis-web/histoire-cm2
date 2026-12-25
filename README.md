@@ -442,3 +442,9 @@ Tests ajoutés (`tests/e2e.py`) : taille « fenêtre » 1200 × 650 ; après cha
 5. **Textes `cahier` des exemples (00, 01, 25, 31)** : phrases complètes que l’élève écrit, par exemple « Les trois personnages sont un paysan, un noble et un homme d’Église. » ; frises de 01 et 31 en lignes datées, dans l’ordre chronologique ; DANSS de 25 en 5 phrases ; coloriage de 31. Les 44 autres sont rédigés à l’étape 2 (ci-dessus).
 6. **Typographie** : apostrophe courbe, espace insécable avant ? ! ; : et dans les guillemets, « 1er » et « ᵉ » en exposant, espace insécable dans les milliers et avant %.
 7. **Fidélité au manuel** : 18 écarts voulus, listés et justifiés dans `tests/bex.mjs` (fautes du manuel corrigées : « ce décors », « Répond par une phrase », « en le numérotant… suivant » ; cas 63 et 73 ; reprises de consigne ; coupures de mise en page du PDF). Le texte de l’exercice 21 a été remis exactement comme dans le manuel (« écris les dates et faits historiques qui manquent »).
+
+## Pont avec « Dans ma classe ! »
+Trois changements seulement : `public/js/pont-prof.js` (commun à toutes les applis), `public/js/pont-appli.js` (propre à Histoire) et une ligne d'import dans `public/js/app.js`.
+Le pont est inactif quand l'appli est ouverte normalement. Il n'obéit qu'à l'adresse écrite dans `ORIGINES` (`pont-prof.js`), et ne donne les exercices qu'avec le mot de passe de l'espace enseignant, qui n'est enregistré nulle part.
+Tests : `node tests/pont.mjs`.
+Dans « Dans ma classe ! » seulement, `pont-appli.js` présente « En classe » avec le document à gauche et les questions en grand à droite, pour une lecture de loin.

@@ -1,6 +1,7 @@
 // Histoire CM2 — routeur et écrans : Accueil, Apprendre, Réviser, S'entraîner.
 import { mountProf } from './prof.js';
 import { HUB, hubSend, hubDoneHtml, hubCatalogue } from './hub.js';
+import { PONT } from './pont-prof.js'; // pont avec « Dans ma classe ! » : inactif hors de ce site
 import { NOTIONS, byId } from './content/notions.js';
 import { DOCS } from './content/docs.js';
 import { makeModel, makeSet, makeExercise, counts, ecritPick, ecritTasks } from './gen/index.js';
