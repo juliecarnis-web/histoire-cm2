@@ -17,4 +17,5 @@ const C = { SF: { a: 'Décrire' }, EXERCICES: [{ n: '13', sf: 'a', consigne: "L'
 t(JSON.stringify(APPLI.exercices(C)) === '[{"n":"13","chapitre":"01","titre":"Décrire"}]', 'liste des exercices');
 const e = APPLI.exercice(C, '13'); t(e.consigne === 'L’essai' && e.docs.length === 2 && e.docs[0].src.includes('d01-sacre') && e.docs[0].legende.length > 5 && e.blocs[0].items[0].c === 'Ça' && e.aide === null, 'exercice complet');
 t(APPLI.exercice(C, '99') === null, 'exercice inconnu');
+t(APPLI.ouvrir.classe.prefs.length > 0 && typeof APPLI.store.setPref === 'function' && /function simple\(/.test(code) && /simple\(reglages\.prefs/.test(code), '« En classe » : réglages contrôlés avant d’être appliqués');
 console.log(`${ko ? '' : '✓ '}${ok} contrôles, ${ko} échec(s).`); process.exit(ko ? 1 : 0);

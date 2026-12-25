@@ -1,5 +1,6 @@
 // Ce que « Dans ma classe ! » doit savoir de CETTE appli (Histoire). Le reste est dans pont-prof.js, commun à toutes les applis.
 import { NOTIONS } from './content/notions.js';
+import * as store from './store.js';
 import { DOCS } from './content/docs.js';
 import { imgSrc } from './lib.js';
 import { typo } from './prof.js';
@@ -10,6 +11,7 @@ const sf = (coffre, e) => String(coffre.SF[e.sf] ?? e.sf);
 
 export const APPLI = {
   id: 'histoire',
+  store,
   /** [[numéro, titre], …] : public, tiré de content/notions.js. */
   chapitres: () => NOTIONS.filter((n) => n.ready).map((n) => [String(n.id), String(n.title)]),
   /** Liste des exercices du coffre ouvert. */
@@ -37,9 +39,11 @@ export const APPLI = {
 .in-pont .fctrl .btn { min-height: 46px; padding-block: 4px; } .in-pont .fctrl [data-act="fs"] { display: none; }
 @media (max-width: 1500px) { .in-pont .fctrl .btn { font-size: 1rem; padding-inline: 14px; } .in-pont .fctrl .btn.go { font-size: 1.1rem; min-width: 0; } }
 .in-pont .fctrl .btn.go { font-size: 1.25rem; min-width: 10em; }
+@supports selector(:has(a)) {
 @media (min-width: 900px) and (min-height: 480px) and (min-aspect-ratio: 6/5) {
-  .in-pont .fmain:has(.ftexte) { flex-direction: row; align-items: center; gap: 1.2vw; padding: .6vh 1.2vw; }
+  .in-pont .fmain:has(.ftexte) { flex-direction: row; align-items: safe center; gap: 1.2vw; padding: .6vh 1.2vw; }
   .in-pont .fmain .ftexte { flex: 0 0 40%; width: 40%; min-width: 0; }
+  .in-pont .fmain .ftexte:has(.texte:not(.image)) { flex-basis: 56%; width: 56%; }
   .in-pont .fmain:has(.ftexte) .fcards { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: 1vh; }
   .in-pont .fmain .ftexte .texte.image.docs { padding: .5vh .5vw; }
   .in-pont .fmain .ftexte .texte.image.docs img, .in-pont .fmain .ftexte .texte.image img { max-height: calc(100vh - 330px); }
@@ -51,10 +55,10 @@ export const APPLI = {
   .in-pont .fmain:has(.ftexte) .fcard.multi .fchoices.stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; align-items: stretch; }
   .in-pont .fmain:has(.ftexte) .fcard .fchoices.stack span { font-size: calc(var(--z) * clamp(1.1rem, 1.9vw, 2.6rem)); }
   .in-pont .fmain:has(.ftexte) .fcard.multi .fq.qtext { font-size: calc(var(--z) * clamp(1.2rem, 2.1vw, 3rem)); }
-}`,
+} }`,
   /** Écrans ouverts directement sur une notion : l'adresse de l'appli, puis son bouton de lancement. */
   ouvrir: {
     apprendre: { adresse: (id) => `#apprendre?n=${id}`, bouton: '#go:not([disabled])' },
-    classe: { adresse: (id) => `#classe?n=${id}`, bouton: '#launch:not([disabled])' },
+    classe: { adresse: (id) => `#classe?n=${id}`, bouton: '#launch:not([disabled])', prefs: ['classCfg'] },
   },
 };

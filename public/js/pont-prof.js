@@ -54,17 +54,68 @@ async function aller(hash) {
   if (location.hash === hash) { history.replaceState(null, '', '#pont'); }
   location.hash = hash; await attendre(30);
 }
-/** Leçon, ou « En classe », directement sur une notion. */
-async function ouvrir({ mode, chapitre }) {
-  const m = Object.hasOwn(APPLI.ouvrir, mode) && APPLI.ouvrir[mode];
-  if (!m || !APPLI.chapitres().some(([id]) => id === chapitre)) return { ok: false, raison: 'introuvable' };
+// ───── Réglages de « En classe » (activité, niveaux, durée…) : ceux de l'écran de l'appli, rien d'autre
+/** Un réglage reçu ne contient que des nombres, des oui/non et des mots simples : jamais de HTML. */
+function simple(v, prof = 0) {
+  if (v === null || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v))) return v;
+  if (typeof v === 'string' && /^[\p{L}\p{N}\s,.;:+×÷%’()_-]{0,400}$/u.test(v)) return v;
+  if (prof < 6 && Array.isArray(v) && v.length <= 60) return v.map((x) => simple(x, prof + 1));
+  if (prof < 6 && v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length <= 60 && Object.keys(v).every((k) => /^[a-zA-Z]\w{0,30}$/.test(k))) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, simple(x, prof + 1)]));
+  throw new Error('reglages');
+}
+const ADRESSE = /^#classe[a-z-]{0,20}(\?[\w=&,.-]{0,200})?$/;
+/** Remet « En classe » à zéro sur la notion, puis applique les réglages. Renvoie l'adresse de l'écran. */
+function preparer(m, chapitre, reglages) {
+  const r = reglages ? { prefs: simple(reglages.prefs ?? {}), adresse: ADRESSE.test(reglages.adresse ?? '') ? reglages.adresse : '' } : null;
+  for (const k of m.prefs ?? []) APPLI.store.setPref(k, undefined);
   m.avant?.(chapitre);
-  await aller(m.adresse(chapitre));
-  const bouton = m.bouton ? await trouver(m.bouton) : null;
+  if (!r) return m.adresse(chapitre);
+  const mis = (m.prefs ?? []).filter((k) => Object.hasOwn(r.prefs, k));
+  mis.forEach((k) => APPLI.store.setPref(k, r.prefs[k]));
+  return r.adresse || (mis.length ? '#classe' : m.adresse(chapitre));
+}
+const connue = (chapitre) => APPLI.chapitres().some(([id]) => id === chapitre);
+/** Leçon, ou « En classe », directement sur une notion. */
+async function ouvrir({ mode, chapitre, reglages }) {
+  const m = Object.hasOwn(APPLI.ouvrir, mode) && APPLI.ouvrir[mode];
+  if (!m || !connue(chapitre)) return { ok: false, raison: 'introuvable' };
+  let adresse;
+  if (mode === 'classe') { try { adresse = preparer(m, chapitre, reglages); } catch { return { ok: false, raison: 'reglages' }; } } else { m.avant?.(chapitre); adresse = m.adresse(chapitre); }
+  document.documentElement.classList.remove('pont-regle');
+  await aller(adresse);
+  const voulu = m.bouton && !adresse.includes('outil=');
+  const bouton = voulu ? await trouver(m.bouton) : null;
   if (bouton) { bouton.click(); await attendre(30); }
   document.documentElement.classList.remove('pont-attente');
   ouvert = true;
-  return !m.bouton || bouton ? { ok: true } : { ok: false, raison: 'bouton' };
+  return !voulu || bouton ? { ok: true } : { ok: false, raison: 'bouton' };
+}
+let depart = {}; // réglages d'origine de l'écran, pour ne renvoyer que ce qui a changé
+const etat = () => Object.fromEntries((APPLI.ouvrir.classe.prefs ?? []).map((k) => [k, JSON.stringify(APPLI.store.getPref(k, null))]));
+/** L'écran de réglages de « En classe ». direct : pendant la projection, avec le bouton de lancement de l'appli. */
+async function regler({ chapitre, reglages, direct }) {
+  const m = APPLI.ouvrir.classe, ecran = m.bouton.replace(':not([disabled])', '');
+  if (!connue(chapitre)) return { ok: false, raison: 'introuvable' };
+  try {
+    await aller(preparer(m, chapitre, null)); await trouver(ecran); depart = etat();
+    if (reglages) { const adresse = preparer(m, chapitre, reglages); await aller(adresse); if (!adresse.includes('outil=')) await trouver(ecran); }
+  } catch { return { ok: false, raison: 'reglages' }; }
+  document.documentElement.classList.toggle('pont-regle', !direct);
+  document.documentElement.classList.remove('pont-attente');
+  ouvert = true; window.scrollTo(0, 0);
+  return { ok: true };
+}
+/** Les réglages choisis à l'écran : ce qui a changé (reglages = null si rien), et un résumé lisible. */
+async function reglages() {
+  const m = APPLI.ouvrir.classe, outil = /[?&]outil=/.test(location.hash);
+  if (!outil && !document.querySelector(m.bouton)) return { ok: false, raison: 'incomplet' };
+  const fin = etat(), prefs = {};
+  for (const k of m.prefs ?? []) if (fin[k] !== depart[k] && fin[k] !== 'null') prefs[k] = JSON.parse(fin[k]);
+  const adresse = (outil || /^#classe-/.test(location.hash)) && ADRESSE.test(location.hash) ? location.hash : '';
+  const mots = outil || adresse ? [document.querySelector('#app h1')?.textContent ?? ''] : [];
+  document.querySelectorAll('#app .chip[aria-pressed="true"]:not([data-ch])').forEach((e) => mots.push(e.textContent));
+  const resume = mots.map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 7).join(' · ').replace(/[<>&"'`]/g, '').slice(0, 160);
+  try { return { ok: true, reglages: adresse || Object.keys(prefs).length ? { adresse, prefs: simple(prefs) } : null, resume }; } catch { return { ok: false, raison: 'reglages' }; }
 }
 
 // Une seule demande à la fois : l'espace enseignant de l'appli n'a qu'un écran.
@@ -121,7 +172,7 @@ const ACTIONS = {
   async bonjour() {
     let protege = true;
     try { await meta(); } catch (e) { protege = e.message !== 'absent'; }
-    return { ok: true, appli: APPLI.id, chapitres: APPLI.chapitres(), protege, projection: !APPLI.exercice, reelle: !!APPLI.reelle };
+    return { ok: true, appli: APPLI.id, chapitres: APPLI.chapitres(), protege, projection: !APPLI.exercice, reelle: !!APPLI.reelle, reglable: true };
   },
   async deverrouiller({ mdp }) {
     if (typeof mdp !== 'string' || !mdp || mdp.length > 200) return { ok: false, raison: 'mdp' };
@@ -143,6 +194,8 @@ const ACTIONS = {
     return { ok: true, exercice: ex };
   },
   ouvrir,
+  regler,
+  reglages,
   projeter: (d) => chacunSonTour(() => projeter(d)),
   /** L'écran n'est plus montré : on quitte la projection. */
   ranger: () => { projection = false; return chacunSonTour(async () => { if (!projection) await aller('#prof'); return { ok: true }; }); },
@@ -151,7 +204,10 @@ const ACTIONS = {
 if (PONT) {
   document.documentElement.classList.add('in-pont', 'pont-attente');
   const st = document.createElement('style');
-  st.textContent = '.in-pont .site-header, .in-pont .site-foot, .in-pont .skip { display: none !important; } .pont-attente body { visibility: hidden; }' + (APPLI.style ?? '');
+  st.textContent = '.in-pont .site-header, .in-pont .site-foot, .in-pont .skip { display: none !important; } .pont-attente body { visibility: hidden; }'
+    // La leçon occupe toute la largeur de l'écran, centrée.
+    + ' .in-pont main { max-width: none; } .in-pont .lesson { max-width: none; } .in-pont .lesson .schema-wrap { margin-inline: auto; }'
+    + ' .pont-regle :is(#launch, #go, #copy, #copied) { display: none !important; }' + (APPLI.style ?? '');
   document.head.append(st);
   // Dans le pont, rien de l'espace enseignant n'est enregistré : la clé que l'appli garde d'habitude pour l'onglet est ignorée.
   const garder = Storage.prototype.setItem;
@@ -159,9 +215,11 @@ if (PONT) {
   // Une appli en coulisse ne prend jamais le clavier : sinon les flèches de « Dans ma classe ! » ne répondraient plus.
   const viser = HTMLElement.prototype.focus;
   HTMLElement.prototype.focus = function focus(...o) { if (ouvert || projection) viser.apply(this, o); };
+  // Lancer une séance ne change pas le plein écran, déjà réglé par « Dans ma classe ! ».
+  let lancement = 0; document.addEventListener('click', (e) => { if (e.target.closest?.('#launch, #go')) lancement = Date.now(); }, true);
   // Le plein écran appartient à « Dans ma classe ! » : le bouton ⛶ de l'appli lui transmet la demande (seulement après un vrai clic).
   document.documentElement.requestFullscreen = async () => {
-    if (correspondant && navigator.userActivation?.isActive) window.parent.postMessage({ source: 'pont-prof', v: 1, id: 0, type: 'plein' }, correspondant);
+    if (correspondant && navigator.userActivation?.isActive && Date.now() - lancement > 1500) window.parent.postMessage({ source: 'pont-prof', v: 1, id: 0, type: 'plein' }, correspondant);
   };
   window.addEventListener('message', async (e) => {
     if (e.source !== window.parent || !ORIGINES.includes(e.origin)) return;
